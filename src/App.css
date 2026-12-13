@@ -878,3 +878,43 @@ h1 em { color: var(--rose); font-style: italic; font-weight: 400; }
 
 /* Discreet background music control, independent of the gift navigation. */
 .video-birthday > .romance-music-toggle {position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:20;width:44px;height:44px;display:grid;place-items:center;border:1px solid #e6b99255;border-radius:50%;background:#40071188;color:#fff1d8;font:22px Georgia,serif;cursor:pointer;}
+
+
+/* Landscape / desktop edition. Keep the original phone layout and motion untouched. */
+@media (min-width: 1000px) and (orientation: landscape) {
+  .video-birthday .video-page.video-cover {width:min(100%,900px);gap:30px;}
+  .video-birthday .video-cover .cover-script {font-size:clamp(58px,5vw,82px);}
+  .video-birthday .video-cover .cover-envelope {width:min(100%,440px);}
+  .video-birthday .video-page.video-gifts {width:min(100%,1100px);gap:42px;}
+  .video-birthday .video-page.video-gifts > h1 {font-size:clamp(62px,5vw,85px);}
+  .video-birthday .video-page.video-gifts > .video-gifts {max-width:1000px;gap:clamp(24px,4vw,64px);}
+  .video-birthday .video-page.video-gifts > .video-gifts > button {min-height:210px;gap:24px;}
+  .video-birthday .video-page.video-gifts > .video-gifts > button > .gift-image {max-width:210px;height:clamp(140px,13vw,205px);}
+  .video-birthday .video-page.video-gifts > .video-gifts > button > span {font-size:23px;}
+  .video-birthday .video-page.video-message {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);width:min(100%,1120px);align-items:start;gap:40px 64px;padding:70px 22px 48px;}
+  .video-message .message-photos {position:sticky;top:110px;width:100%;height:clamp(280px,30vw,420px);margin:45px 0 0;}
+  .video-birthday .video-message .video-letter {max-width:none;padding:0 12px;font-size:23px;line-height:1.65;}
+  .video-birthday .video-message .video-letter h1 {font-size:clamp(44px,4vw,60px);}
+  .video-message > .video-next {grid-column:1/-1;justify-self:center;}
+  .video-birthday .video-page.video-memory {width:min(100%,1100px);gap:40px;padding:64px 28px 50px;}
+  .video-memory .memory-composition {max-width:1000px;grid-template-columns:22% minmax(0,1fr);gap:18px;}
+  .video-birthday .video-memory .white-letter {padding:56px 72px;font-size:21px;line-height:1.7;}
+  .video-memory .filmstrip > div {height:135px;}
+  .video-memory .memory-gallery {max-width:680px;margin-top:55px;}
+  .video-birthday .video-page.video-flowers {width:min(100%,1000px);padding:80px 40px 76px;gap:72px;}
+  .video-flowers .flower-card {max-width:850px;padding:7% 4% 5% 10%;}
+  .video-birthday .video-flowers .flower-card-paper {font-size:23px;line-height:1.55;padding:44px 56px 52px;}
+  .video-birthday .video-page.video-song {width:min(100%,1060px);padding:60px 32px;gap:32px;}
+  .video-song .song-scrapbook {max-width:900px;}
+  .video-birthday .video-page.video-cake {width:min(100%,760px);padding:40px 0;}
+  .wish-experience .wish-cake {width:min(100%,440px);}
+  .wish-experience .wish-finale {max-width:560px;}
+  .wish-experience .wish-finale p {max-width:500px;font-size:25px;}
+  .cinematic-ending {display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:100dvh;padding:clamp(35px,5vw,90px);gap:clamp(28px,5vw,85px);background:radial-gradient(ellipse at 20% 50%,#641323,#26030b 75%);}
+  .cinematic-ending .ending-photo {position:relative;inset:auto;width:100%;height:min(78dvh,780px);object-fit:contain;object-position:center;background:transparent;filter:sepia(.1) saturate(.95);z-index:1;}
+  .cinematic-ending .ending-shade {background:radial-gradient(ellipse at 20% 50%,#a3452920,transparent 65%);pointer-events:none;}
+  .cinematic-ending .ending-dedication {position:relative;inset:auto;align-self:center;justify-content:center;gap:24px;z-index:2;padding:24px 0;max-width:700px;}
+  .cinematic-ending .ending-title h1 {font-size:clamp(30px,3.4vw,58px);line-height:1.25;text-wrap:balance;}
+  .cinematic-ending .ending-title h2 {font-size:clamp(65px,7vw,108px);}
+  .cinematic-ending .ending-intro,.cinematic-ending .ending-close p {font-size:clamp(23px,2.2vw,34px);}
+}
