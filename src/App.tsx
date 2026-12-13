@@ -48,13 +48,42 @@ function Envelope({ opened = false, small = false }: { opened?: boolean; small?:
 }
 
 function Cake({ blown }: { blown: boolean }) {
-  return <div className={`cake-stage ${blown ? 'blown' : ''}`} aria-label={blown ? 'Birthday cake with candles extinguished' : 'Birthday cake with five lit candles'} role="img">
+  return <div className={`cake-stage couture-cake ${blown ? 'blown' : ''}`} aria-label={blown ? 'Birthday cake with candles extinguished' : 'Strawberry rose birthday cake with five lit candles'} role="img">
     <div className="cake-glow" />
+    <div className="cake-orbit" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ '--angle': `${i * 22.5}deg`, '--delay': `${-i * .32}s` } as CSSProperties}>✦</i>)}</div>
     <div className="cake">
-      <div className="plate" />
-      <div className="cake-body"><div className="frosting-lines" /><div className="icing-drops">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</div><Heart className="cake-heart" fill="currentColor" strokeWidth={1.5} /></div>
-      <div className="cake-top"><span className="berry left-berry" /><span className="berry right-berry" /><span className="cream cream-one" /><span className="cream cream-two" /></div>
-      <div className="candles">{Array.from({ length: 5 }, (_, i) => <div className="candle" key={i} style={{ '--delay': `${i * -0.24}s`, '--candle-height': `${i === 2 ? 56 : i % 2 ? 47 : 40}px` } as CSSProperties}><span className="flame" /><span className="wick" /></div>)}</div>
+      <svg className="cake-art" viewBox="0 0 360 280" aria-hidden="true">
+        <defs>
+          <linearGradient id="sponge"><stop stopColor="#9f456f"/><stop offset=".24" stopColor="#f4b2c4"/><stop offset=".52" stopColor="#ffddd5"/><stop offset=".83" stopColor="#e79aaf"/><stop offset="1" stopColor="#9e4c70"/></linearGradient>
+          <radialGradient id="icing" cx=".35" cy=".2" r=".9"><stop stopColor="#fff8ea"/><stop offset=".65" stopColor="#f9c7c7"/><stop offset="1" stopColor="#b66b8c"/></radialGradient>
+          <linearGradient id="dish" x2=".1" y2="1"><stop stopColor="#fff0d9"/><stop offset=".48" stopColor="#e6b4bc"/><stop offset="1" stopColor="#81516e"/></linearGradient>
+          <radialGradient id="fruit" cx=".32" cy=".23" r=".8"><stop stopColor="#ffb69a"/><stop offset=".4" stopColor="#e95771"/><stop offset="1" stopColor="#8b2046"/></radialGradient>
+          <radialGradient id="rose" cx=".35" cy=".2"><stop stopColor="#fff0e3"/><stop offset=".55" stopColor="#f4a5b7"/><stop offset="1" stopColor="#ac4e76"/></radialGradient>
+          <filter id="cake-shadow"><feDropShadow dx="0" dy="7" stdDeviation="5" floodColor="#351127" floodOpacity=".35"/></filter>
+          <pattern id="crumb" width="9" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#fff0da" opacity=".4"/><circle cx="7" cy="8" r=".65" fill="#a24f73" opacity=".23"/></pattern>
+          <g id="berry"><path d="M0 0C-22-12-26 9-14 25Q0 45 14 25C26 9 22-12 0 0Z" fill="url(#fruit)"/><path d="M0 1L-12-5-4-5 0-13 5-5 13-7 6 2Z" fill="#729264"/>{Array.from({length:12},(_,j)=><ellipse key={j} cx={(j%3-1)*8+(Math.floor(j/3)%2)*3} cy={6+Math.floor(j/3)*7} rx="1.2" ry="2" fill="#ffe0aa" transform={`rotate(16 ${(j%3-1)*8} ${6+Math.floor(j/3)*7})`}/>)}</g>
+          <g id="rosette"><circle r="14" fill="url(#rose)"/>{Array.from({length:6},(_,j)=><ellipse key={j} rx="8" ry="5" cy="-6" transform={`rotate(${j*60})`} fill="url(#rose)" stroke="#b76b86" strokeWidth=".6"/>)}<path d="M-5 3Q-8-6 2-6Q9-4 4 3Q0 6-2 1Q-2-2 2-1" fill="none" stroke="#b76b86" strokeWidth="1.2"/></g>
+        </defs>
+        <g filter="url(#cake-shadow)">
+          <ellipse cx="180" cy="242" rx="169" ry="30" fill="#80536e"/>
+          <ellipse cx="180" cy="235" rx="170" ry="30" fill="url(#dish)" stroke="#ffe6cb" strokeWidth="1.4"/>
+          <path d="M39 133Q180 91 321 133V218C321 257 39 257 39 218Z" fill="url(#sponge)"/>
+          <path d="M39 133Q180 91 321 133V218C321 257 39 257 39 218Z" fill="url(#crumb)"/>
+          <path d="M40 200Q180 240 320 200M40 208Q180 248 320 208" fill="none" stroke="#fff0d9" strokeWidth="1.4" opacity=".7"/>
+          <ellipse cx="180" cy="132" rx="141" ry="43" fill="url(#icing)"/>
+          <path d="M39 133Q180 198 321 133L321 153Q310 177 296 154Q280 191 266 164Q249 198 232 173Q216 205 199 178Q180 205 161 178Q144 205 128 173Q111 198 94 164Q80 191 64 154Q50 177 39 153Z" fill="url(#icing)" stroke="#f9d9d0" strokeWidth=".9"/>
+          {Array.from({length:13},(_,i)=> <use key={i} href="#rosette" transform={`translate(${54+i*21} ${142+25*Math.sin(i*Math.PI/12)}) scale(.65)`}/>)}
+          {Array.from({length:12},(_,i)=> <circle key={i} cx={58+i*22} cy={220+15*Math.sin(i*Math.PI/11)} r="3.5" fill="#fff1d9" stroke="#d998a8" strokeWidth=".6"/>)}
+          <path d="M180 222C171 214 155 206 161 195C166 185 176 190 180 196C184 190 194 185 199 195C205 206 189 214 180 222Z" fill="#a93762" stroke="#f4b4be" strokeWidth="1.8"/>
+          <use href="#berry" transform="translate(74 105) rotate(-24) scale(.83)"/>
+          <use href="#berry" transform="translate(286 105) rotate(24) scale(.83)"/>
+          <use href="#rosette" transform="translate(106 133) scale(1.05)"/>
+          <use href="#rosette" transform="translate(254 133) scale(1.05)"/>
+          <use href="#rosette" transform="translate(180 148) scale(.8)"/>
+          {Array.from({length:22},(_,i)=><circle key={i} cx={88+(i*43)%184} cy={107+(i*17)%30} r={i%3===0?2:1.1} fill={i%2?'#fce8ba':'#df879f'}/>)}
+        </g>
+      </svg>
+      <div className="candles">{Array.from({ length: 5 }, (_, i) => <div className="candle" key={i} style={{ '--delay': `${i * -0.24}s`, '--candle-height': `${i === 2 ? 56 : i % 2 ? 47 : 40}px` } as CSSProperties}><span className="flame" /><span className="wick" /><span className="candle-smoke" /></div>)}</div>
     </div>
   </div>
 }
