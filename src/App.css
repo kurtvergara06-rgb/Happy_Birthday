@@ -1,6 +1,6 @@
 
 /* Cinematic storyboard styling: preserve interactive objects and live text. */
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Great+Vibes&family=Kaushan+Script&display=swap');
 :root { --ivory: #fff3f3; --rose: #ffc2d8; --muted: #e0c9e5; --serif: Georgia, 'Times New Roman', serif; }
 .universe { position: relative; isolation: isolate; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; background: #161331; overflow: hidden; }
 .landscape, .vignette, .starfield { position: fixed; inset: 0; pointer-events: none; }
@@ -421,3 +421,460 @@ h1 em { color: var(--rose); font-style: italic; font-weight: 400; }
 .cover-image {width:100%;height:auto;display:block;object-fit:contain;transition:transform .8s ease,opacity .8s ease;}
 .cover-image.opening-image {transform:scale(1.045);opacity:0;}
 @media(prefers-reduced-motion:reduce){.cover-image{transition:none}}
+
+/* Staggered gift entrance: fade each complete icon and caption into view. */
+.video-page.video-gifts > h1 {animation:gift-title-fade .55s ease-out both;}
+.video-page.video-gifts > .video-gifts > button {animation:gift-icon-fade .8s ease-in-out both;}
+.video-page.video-gifts > .video-gifts > .reveal-teddy {animation-delay:.55s;}
+.video-page.video-gifts > .video-gifts > .reveal-letter {animation-delay:1.5s;}
+.video-page.video-gifts > .video-gifts > .reveal-flowers {animation-delay:2.45s;}
+@keyframes gift-title-fade {from{opacity:0}to{opacity:1}}
+@keyframes gift-icon-fade {from{opacity:0;visibility:hidden}1%{visibility:visible}to{opacity:1;visibility:visible}}
+@media(prefers-reduced-motion:reduce){.video-page.video-gifts > h1,.video-page.video-gifts > .video-gifts > button{animation:none!important;opacity:1;visibility:visible}}
+
+/* Deliberately slow, unmistakable gift reveal. Separate from page entrance. */
+.video-page.video-gifts > .video-gifts > button {
+  animation-name: birthday-gift-slow-reveal;
+  animation-duration: 1.6s;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+}
+.video-page.video-gifts > .video-gifts > .reveal-teddy { animation-delay: .85s; }
+.video-page.video-gifts > .video-gifts > .reveal-letter { animation-delay: 2.55s; }
+.video-page.video-gifts > .video-gifts > .reveal-flowers { animation-delay: 4.25s; }
+@keyframes birthday-gift-slow-reveal {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-page.video-gifts > .video-gifts > button { animation: none !important; opacity: 1; }
+}
+
+/* Interactive gifts: scale only artwork, keeping labels and grid stationary. */
+.video-page.video-gifts > .video-gifts > button > .gift-image {
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 360ms cubic-bezier(.22,.61,.36,1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-page.video-gifts > .video-gifts > button:hover > .gift-image {
+    transform: scale(1.16);
+  }
+}
+.video-page.video-gifts > .video-gifts > button:focus-visible > .gift-image {
+  transform: scale(1.16);
+}
+.video-page.video-gifts > .video-gifts > button:active > .gift-image {
+  transform: scale(1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-page.video-gifts > .video-gifts > button > .gift-image { transition: none; }
+}
+
+/* The JavaScript entrance runs only on the first visit; disable competing CSS animations. */
+.video-page.video-gifts > .video-gifts > button {
+  animation: none !important;
+  opacity: 1;
+  visibility: visible;
+}
+.video-page.video-gifts.gifts-seen:not(.video-exit),
+.video-page.video-gifts.gifts-seen > h1 {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+
+/* Message gift: reference-style photograph composition and vertically readable letter. */
+.video-page.video-message {justify-content:flex-start;gap:24px;padding-top:clamp(48px,9vh,88px);padding-bottom:32px;}
+.video-message .message-photos {position:relative;display:block;width:min(100%,390px);height:clamp(190px,50vw,275px);margin:0 auto 6px;}
+.video-message .message-photos .video-polaroid {position:absolute;width:43%;height:76%;padding:7px 7px 23px;background:#fff9f0;}
+.video-message .message-photo-first {left:8%;top:3%;transform:rotate(-9deg);z-index:1;}
+.video-message .message-photo-second {right:8%;top:20%;transform:rotate(10deg);z-index:2;}
+.video-message .balloon-pair {position:absolute;z-index:3;gap:2px;align-items:flex-start;pointer-events:none;}
+.video-message .balloon-left {left:0;top:35%;transform:rotate(-13deg);}
+.video-message .balloon-right {right:0;top:0;transform:rotate(13deg);}
+.video-message .balloon-pair svg {width:36px;height:36px;color:#f7a5ae;}
+.video-message .balloon-pair svg+svg {width:26px;height:26px;color:#e65f70;}
+.video-message .balloon-pair::after {content:'';position:absolute;top:31px;left:17px;width:12px;height:44px;border-left:1px solid #f4b9bc;border-radius:50%;transform:rotate(9deg);}
+.video-message .video-letter {width:100%;max-width:460px;padding:0 9px;font:500 clamp(18px,5vw,22px)/1.55 var(--hand);text-align:center;}
+.video-message .video-letter h1 {font:500 clamp(22px,6vw,30px)/1.2 var(--hand);margin-bottom:24px;}
+.video-message .video-letter p+p {margin-top:24px;}
+.video-message .video-next {margin-top:12px;}
+
+/* Memories: film strip and floral note, followed by red-tinted photo montage. */
+.video-page.video-memory {gap:28px;justify-content:center;}
+.video-memory h1 {font-size:clamp(29px,7.5vw,44px);}
+.video-memory .memory-composition {grid-template-columns:minmax(60px,24%) minmax(0,1fr);gap:10px;align-items:center;}
+.video-memory .filmstrip {position:relative;z-index:2;transform:rotate(-5deg);background:#eee0d4;border:2px solid #c4afa0;padding:5px;gap:4px;}
+.video-memory .filmstrip>div {height:clamp(58px,17vw,86px);border:2px solid #4c2525;}
+.video-memory .white-letter {text-align:center;font:clamp(12px,3.4vw,15px)/1.55 Georgia,serif;padding:25px 13px;background:#fffdf8;}
+.video-memory .corner-flower {color:#780b23;font-size:52px;top:-24px;right:-10px;}
+.video-memory .memory-flower-bottom {top:auto;right:auto;left:-16px;bottom:-22px;}
+.video-page.video-collage {width:min(100%,480px);background:none;aspect-ratio:auto;gap:20px;}
+.video-page.video-collage > .video-collage {width:100%;max-width:100%;aspect-ratio:.85;overflow:hidden;position:relative;isolation:isolate;background:#680b0b;}
+.collage-backdrop {position:absolute;inset:0;z-index:-2;}
+.collage-backdrop img {width:100%;height:100%;object-fit:cover;}
+.collage-backdrop::after {content:'';position:absolute;inset:0;background:#790a0acc;}
+.video-page.video-collage > .video-collage > svg {z-index:-1;}
+.video-page.video-collage > .video-collage > .video-polaroid {width:27%;height:24%;animation:none;rotate:none;z-index:1;}
+.video-page.video-collage > .video-collage > .video-polaroid:nth-of-type(2){left:7%;top:6%;right:auto;bottom:auto;transform:rotate(-9deg);}
+.video-page.video-collage > .video-collage > .video-polaroid:nth-of-type(3){left:37%;top:17%;right:auto;bottom:auto;transform:rotate(8deg);}
+.video-page.video-collage > .video-collage > .video-polaroid:nth-of-type(4){left:auto;right:4%;top:6%;bottom:auto;transform:rotate(-6deg);}
+.video-page.video-collage > .video-collage > .video-polaroid:nth-of-type(5){left:5%;top:auto;bottom:15%;right:auto;transform:rotate(8deg);}
+.video-page.video-collage > .video-collage > .video-polaroid:nth-of-type(6){left:38%;top:auto;bottom:5%;right:auto;transform:rotate(-8deg);}
+.video-page.video-collage > .video-collage > .video-polaroid:nth-of-type(7){right:4%;left:auto;top:auto;bottom:15%;transform:rotate(7deg);}
+
+/* Memories is now a single vertically scrolling scene. */
+.video-page.video-memory {flex:0 0 auto;justify-content:flex-start;gap:28px;padding-top:clamp(48px,9vh,88px);padding-bottom:40px;}
+.video-memory .memory-gallery {width:100%;margin-top:36px;}
+.video-memory .memory-gallery > .video-collage {width:100%;max-width:none;aspect-ratio:.85;overflow:hidden;position:relative;isolation:isolate;background:#680b0b;}
+.video-memory .memory-gallery .video-polaroid {width:27%;height:24%;animation:none;rotate:none;z-index:1;}
+.video-memory .memory-gallery .video-collage > svg {z-index:-1;}
+.video-memory .memory-gallery .video-polaroid:nth-of-type(2){left:7%;top:6%;right:auto;bottom:auto;transform:rotate(-9deg);}
+.video-memory .memory-gallery .video-polaroid:nth-of-type(3){left:37%;top:17%;right:auto;bottom:auto;transform:rotate(8deg);}
+.video-memory .memory-gallery .video-polaroid:nth-of-type(4){left:auto;right:4%;top:6%;bottom:auto;transform:rotate(-6deg);}
+.video-memory .memory-gallery .video-polaroid:nth-of-type(5){left:5%;top:auto;bottom:15%;right:auto;transform:rotate(8deg);}
+.video-memory .memory-gallery .video-polaroid:nth-of-type(6){left:38%;top:auto;bottom:5%;right:auto;transform:rotate(-8deg);}
+.video-memory .memory-gallery .video-polaroid:nth-of-type(7){right:4%;left:auto;top:auto;bottom:15%;transform:rotate(7deg);}
+.video-memory .collage-backdrop > .photo-empty {visibility:hidden;}
+.video-birthday:has(.video-memory) {overflow:clip;min-height:100dvh;height:auto;}
+
+/* Large reference-style floral embellishments framing the memory letter. */
+.video-memory .memory-composition {position:relative;width:100%;grid-template-columns:minmax(65px,23%) minmax(0,1fr);gap:0;align-items:center;padding:24px 10px 28px 4px;}
+.video-memory .white-letter {position:relative;min-height:270px;display:flex;flex-direction:column;justify-content:center;background:#fffdfb;padding:30px 18px 30px 24px;overflow:visible;}
+.video-memory .filmstrip {z-index:3;margin-right:-9px;transform:rotate(-6deg);background:#8a2228;border-color:#8a2228;}
+.video-memory .memory-floral {position:absolute;display:block;object-fit:contain;pointer-events:none;z-index:4;height:auto;max-width:none;}
+.video-memory .memory-hibiscus {width:clamp(88px,27vw,155px);right:-23px;top:-43px;transform:rotate(-7deg);}
+.video-memory .memory-lilies {width:clamp(100px,31vw,180px);left:calc(-1 * clamp(82px,24vw,132px));bottom:-47px;transform:rotate(-12deg);}
+.video-memory .memory-gallery {margin-top:45px;}
+@media(min-width:750px){.video-page.video-memory{width:min(100%,760px)}.video-memory .memory-composition{max-width:700px;grid-template-columns:18% 1fr}.video-memory .white-letter{min-height:330px;padding:44px 50px;font-size:18px}.video-memory .filmstrip>div{height:100px}.video-memory .memory-gallery{max-width:480px}}
+
+/* Keep the collage layout and normal spacing; hide only photos before their scroll reveal. */
+.video-memory .memory-gallery {visibility:visible;margin-top:45px;}
+.video-memory .memory-gallery:not(.gallery-revealed) .video-polaroid {opacity:0;filter:blur(14px);}
+.video-memory .memory-gallery.gallery-revealed .video-polaroid {opacity:1;filter:blur(0px);}
+
+/* Reserve the full collage space, but prevent any artwork from showing before scroll. */
+.video-memory .memory-gallery:not(.gallery-revealed) > .video-collage {
+  opacity: 0;
+}
+.video-memory .memory-gallery.gallery-revealed > .video-collage {
+  opacity: 1;
+  animation: memory-canvas-reveal 1.3s ease-in-out both;
+}
+@keyframes memory-canvas-reveal {
+  from { opacity: 0; filter: blur(10px); }
+  to { opacity: 1; filter: blur(0); }
+}
+.video-memory .memory-gallery:not(.gallery-revealed) + .video-next { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .video-memory .memory-gallery.gallery-revealed > .video-collage { animation: none; }
+}
+
+
+/* Flowers gift: supplied scrapbook artwork, with a readable paper insert. */
+.video-page.video-flowers {gap:32px;justify-content:center;padding:45px 0 40px;}
+.video-flowers .flower-card {position:relative;width:min(100%,440px);isolation:isolate;padding:12% 10% 14%;transform:rotate(-2deg);}
+.flower-card-paper {position:relative;z-index:1;background:#fffdf9;padding:20px 10px;min-height:180px;display:flex;flex-direction:column;justify-content:center;text-align:center;font:clamp(13px,3.6vw,17px)/1.55 Georgia,serif;box-shadow:none;}
+.flower-frame-art {position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:2;pointer-events:none;}
+.flower-stars,.flower-bouquet-art,.flower-vinyl-art {position:absolute;object-fit:contain;z-index:3;pointer-events:none;height:auto;}
+.flower-stars {width:22%;top:4%;right:1%;transform:rotate(8deg);}
+.flower-bouquet-art {width:24%;bottom:-6%;left:0;transform:rotate(-24deg);}
+.flower-vinyl-art {width:24%;bottom:-5%;right:-3%;}
+.video-flowers .video-next {margin-top:10px;}
+@media(min-width:750px){.video-flowers .flower-card{padding:54px 44px 62px;}}
+
+
+/* Reference layout: offset white sheet in front of gingham fabric, not inside a uniform border. */
+.video-page.video-flowers {width:min(100%,720px);gap:35px;justify-content:center;padding:50px 0;}
+.video-flowers .flower-card {width:100%;max-width:650px;padding:8% 2% 4% 10%;transform:none;isolation:isolate;}
+.video-flowers .flower-frame-art {inset:0 auto auto 0;width:90%;height:94%;object-fit:fill;z-index:0;}
+.video-flowers .flower-card-paper {z-index:1;min-height:300px;padding:6% 8% 8%;font:600 clamp(15px,4.1vw,20px)/1.42 var(--hand,Georgia,serif);color:#38121a;box-shadow:none;}
+.video-flowers .flower-card-paper p+p {margin-top:1.15em;}
+.video-flowers .flower-stars {z-index:3;width:17%;top:-2%;right:-1%;transform:none;}
+.video-flowers .flower-bouquet-art {z-index:3;width:26%;bottom:-9%;left:-5%;transform:none;}
+.video-flowers .flower-vinyl-art {z-index:3;width:24%;bottom:-10%;right:-5%;}
+.video-flowers .video-next {margin-top:40px;}
+@media(max-width:749px){
+  .video-page.video-flowers{width:100%;padding:55px 0 32px;gap:24px;}
+  .video-flowers .flower-card{padding:10% 1% 5% 10%;}
+  .video-flowers .flower-card-paper{padding:22px 18px 32px;font-size:clamp(15px,4.1vw,18px);min-height:300px;}
+  .video-flowers .flower-bouquet-art{width:30%;bottom:-6%;left:-5%;}
+  .video-flowers .flower-vinyl-art{width:29%;bottom:-6%;right:-3%;}
+  .video-flowers .flower-stars{width:20%;}
+}
+
+
+/* Clickable record and dedicated YouTube scrapbook scene. */
+.video-flowers .flower-vinyl-button {position:absolute;z-index:5;width:24%;aspect-ratio:1;bottom:-10%;right:-5%;padding:0;cursor:pointer;border-radius:50%;transition:transform .3s ease;}
+.video-flowers .flower-vinyl-button .flower-vinyl-art {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+.flower-vinyl-button span {position:absolute;inset:16% 0 auto;text-align:center;font:600 clamp(12px,3.5vw,20px)/1 var(--hand, cursive);color:#fff5e9;text-shadow:0 1px 4px black;transform:rotate(-12deg);}
+.flower-vinyl-button:hover,.flower-vinyl-button:focus-visible {transform:scale(1.1);}
+.video-page.video-song {width:min(100%,760px);gap:24px;padding:55px 0 36px;}
+.song-scrapbook {position:relative;isolation:isolate;width:100%;padding:7% 21% 13% 7%;background:linear-gradient(145deg,#9b1821,#780a10);margin:15px 0 20px;}
+.song-video {position:relative;z-index:1;width:100%;}
+.song-video iframe {width:100%;aspect-ratio:16/9;border:0;display:block;background:#111;}
+.song-fallback {display:inline-block;color:#fff2df;font:13px Georgia,serif;margin-top:10px;text-decoration:underline;}
+.song-stamp {position:absolute;z-index:3;width:25%;aspect-ratio:.77;padding:7px;background:#fff8eb;box-shadow:0 4px 8px #35000055;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);}
+.song-stamp img {width:100%;height:100%;object-fit:cover;}
+.song-stamp-one {right:0;top:8%;transform:rotate(10deg);}
+.song-stamp-two {right:5%;bottom:-8%;transform:rotate(-8deg);}
+.song-decoration {position:absolute;object-fit:contain;pointer-events:none;z-index:2;}
+.song-stars {width:14%;top:-9%;left:-4%;}
+.song-lilies {width:24%;bottom:-10%;left:-5%;}
+.video-song .video-next {margin:0;}
+@media(max-width:749px){
+.video-flowers .flower-vinyl-button{width:29%;bottom:-6%;right:-3%;}
+.video-page.video-song{width:100%;}
+.song-scrapbook{padding:7% 3% 47%;margin-bottom:10px;}
+.song-stamp{width:31%;aspect-ratio:.82;}
+.song-stamp-one{top:auto;bottom:1%;right:12%;}
+.song-stamp-two{bottom:-3%;right:40%;}
+.song-lilies{width:29%;bottom:0;left:-4%;}
+.song-stars{width:17%;top:-5%;}
+}
+
+
+/* Refined song composition: overlapping postage-stamp portraits beside the player. */
+.video-page.video-song {gap:18px;justify-content:center;padding:36px 0 30px;}
+.video-song .song-scrapbook {max-width:690px;padding:7% 22% 10% 9%;margin:8px 0 26px;background:radial-gradient(ellipse at 50% 45%,#ac262c,#8b1118 80%,#820b0c);border-radius:3px;}
+.video-song .song-stamp {box-sizing:border-box;clip-path:none;background:transparent;padding:9px;filter:drop-shadow(0 4px 4px #38000055);box-shadow:none;}
+.video-song .song-stamp::before {content:'';position:absolute;inset:0;z-index:-1;background:#fff9ed;mask:radial-gradient(circle at 4px 4px,transparent 3px,#000 3.6px) -4px -4px / 12px 12px,linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat;}
+.video-song .song-stamp-one {right:-2%;top:16%;transform:rotate(9deg);}
+.video-song .song-stamp-two {right:5%;bottom:-9%;transform:rotate(-9deg);}
+.video-song .song-stamp-one::after {content:'';position:absolute;top:-12%;left:-15%;width:48%;height:30%;background:repeating-linear-gradient(90deg,#fff4dfbb 0 4px,transparent 4px 8px),repeating-linear-gradient(0deg,#fff4dfbb 0 4px,transparent 4px 8px),#a72029;clip-path:polygon(0 8%,45% 32%,95% 0,83% 49%,100% 92%,54% 63%,12% 100%,22% 53%);transform:rotate(-12deg);}
+.video-song .song-stars {width:16%;left:-3%;top:-7%;}
+.video-song .song-lilies {width:26%;left:-5%;bottom:-6%;}
+.video-song .song-fallback {font-size:12px;opacity:.8;}
+.video-song .video-next {min-height:40px;padding:5px 12px;}
+@media(max-width:749px){
+  .video-page.video-song {width:100%;gap:14px;padding:40px 0 22px;}
+  .video-song .song-scrapbook {padding:7% 4% 34%;margin:10px 0 24px;}
+  .video-song .song-stamp {width:29%;aspect-ratio:.78;padding:8px;}
+  .video-song .song-stamp-one {top:auto;bottom:4%;right:5%;transform:rotate(9deg);}
+  .video-song .song-stamp-two {top:auto;bottom:-9%;right:28%;transform:rotate(-9deg);}
+  .video-song .song-lilies {width:29%;bottom:-3%;left:-4%;}
+  .video-song .song-stars {width:17%;top:-6%;}
+}
+
+
+/* Four gifts: balanced two-by-two arrangement on portrait phones. */
+.video-page.video-gifts > .video-gifts {grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;column-gap:24px;row-gap:20px;}
+.video-page.video-gifts > .video-gifts > button {min-height:0;padding:5px 0;gap:9px;}
+.video-page.video-gifts > .video-gifts > button > .gift-image {width:100%;height:clamp(88px,27vw,135px);max-width:145px;object-fit:contain;}
+.video-page.video-gifts > .video-gifts > button > span {white-space:normal;}
+.video-page.video-gifts > .video-gifts > .reveal-cake .cake-gift-art {display:block;}
+.cake-wish-message {font:600 clamp(21px,6vw,29px)/1.3 var(--hand,cursive);color:#fff1dc;text-align:center;animation:birthday-wish-reveal 1.3s ease both;}
+@keyframes birthday-wish-reveal {from{opacity:0;filter:blur(12px);}to{opacity:1;filter:blur(0);}}
+@media(min-width:750px){.video-page.video-gifts{width:min(100%,700px);}.video-page.video-gifts > .video-gifts{grid-template-columns:repeat(4,minmax(0,1fr));max-width:660px;gap:24px;}}
+@media(prefers-reduced-motion:reduce){.cake-wish-message{animation:none;}}
+
+/* Elegant connected calligraphy for the opening greeting. */
+.video-birthday .cover-script {font:400 clamp(34px,9.6vw,58px)/1.18 'Great Vibes','Brush Script MT',cursive;letter-spacing:0;max-width:100%;text-wrap:balance;text-shadow:0 1px 2px #33000080;}
+
+/* Bold, connected brush lettering for the gift menu title. */
+.video-page.video-gifts > h1 {font:400 clamp(32px,9vw,48px)/1.25 'Kaushan Script','Caveat',cursive;letter-spacing:1px;word-spacing:3px;text-shadow:0 2px 2px #35000055;}
+
+
+/* Portrait memory letter: give the long personal message a generous reading width.
+   The filmstrip becomes a compact, slightly tilted photographic header on phones. */
+@media(max-width:749px){
+  .video-page.video-memory {width:100%;gap:24px;padding:32px 0 36px;}
+  .video-memory > h1 {font:400 clamp(25px,7vw,34px)/1.2 'Kaushan Script','Caveat',cursive;max-width:100%;text-align:center;}
+  .video-memory .memory-composition {display:flex;flex-direction:column;align-items:center;gap:0;padding:0 5px 20px;width:100%;}
+  .video-memory .filmstrip {width:94%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:5px;margin:0 0 -8px;transform:rotate(-3deg);z-index:5;background:#8b292c;border:2px solid #a04b49;box-shadow:0 5px 10px #38000066;}
+  .video-memory .filmstrip > div {height:auto;aspect-ratio:.78;min-width:0;border:1px solid #4c2525;overflow:hidden;}
+  .video-memory .filmstrip img {display:block;width:100%;height:100%;object-fit:cover;}
+  .video-memory .white-letter {width:100%;min-height:0;box-sizing:border-box;padding:38px 20px 33px;background:#fffaf1;color:#44272a;font:15px/1.65 Georgia,serif;text-align:center;box-shadow:0 7px 16px #38000040;}
+  .video-memory .white-letter p+p {margin-top:18px;}
+  .video-memory .white-letter p:last-of-type {color:#8b2029;font-style:italic;}
+  .video-memory .memory-hibiscus {width:88px;right:-12px;top:-27px;z-index:6;}
+  .video-memory .memory-lilies {width:104px;left:-15px;bottom:-36px;z-index:6;}
+  .video-memory .memory-gallery {margin-top:38px;}
+}
+@media(min-width:750px){
+  .video-memory .memory-composition {align-items:start;}
+  .video-memory .filmstrip {margin-top:35px;}
+  .video-memory .white-letter {font-size:17px;line-height:1.65;padding:42px 40px;}
+}
+
+/* Keep the vinyl invitation above the animated GIF, stationary and readable. */
+.video-flowers .flower-vinyl-button > .flower-vinyl-art {z-index:1;}
+.video-flowers .flower-vinyl-button > span {position:absolute;z-index:4;top:22%;left:0;right:0;bottom:auto;display:block;pointer-events:none;white-space:nowrap;font:400 clamp(14px,4.2vw,24px)/1.15 'Great Vibes','Kaushan Script',cursive;color:#fffaf1;text-shadow:0 1px 3px #000,0 0 5px #000;transform:rotate(-12deg);}
+
+/* Curved stationary vinyl lettering, following the upper edge of the center label. */
+.video-flowers .flower-vinyl-button > .vinyl-click-label {position:absolute;inset:0;z-index:5;width:100%;height:100%;display:block;pointer-events:none;overflow:visible;}
+.vinyl-click-label text {font-family:'Kaushan Script','Caveat',cursive;font-size:13px;font-weight:400;fill:#fffaf1;stroke:none;letter-spacing:.3px;filter:drop-shadow(0 1px 1px #000);}
+
+
+/* A candlelit birthday experience, distinct from the other scrapbook scenes. */
+.video-birthday:has(.video-cake) {background:radial-gradient(ellipse at 50% 36%,#650d1d 0%,#400711 48%,#26030b 100%);}
+.video-page.video-cake {width:min(100%,460px);padding:36px 0 32px;gap:0;}
+.wish-experience {width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;}
+.wish-experience > h1 {font:400 clamp(39px,10vw,60px)/1.15 'Great Vibes',cursive;color:#fff1d8;max-width:100%;text-wrap:balance;animation:wish-soft-reveal 1.8s ease both;}
+.wish-eyebrow {font:400 10px/1.5 Georgia,serif;letter-spacing:.21em;text-transform:uppercase;color:#e6b992;animation:wish-soft-reveal 1.5s ease both;}
+.wish-cake {position:relative;isolation:isolate;width:min(100%,380px);margin:0 auto;animation:wish-soft-reveal 2s .3s ease both;}
+.wish-cake > svg {width:100%;height:auto;display:block;overflow:visible;position:relative;z-index:1;}
+.wish-candle-glow {position:absolute;inset:-3% 4% 15%;background:radial-gradient(ellipse,#ffc36b55,transparent 65%);filter:blur(12px);transition:opacity 1.5s ease;pointer-events:none;}
+.wish-blown .wish-candle-glow {opacity:0;}
+.wish-flame {opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:wish-ignite .7s .9s ease both,wish-flicker .85s 1.6s infinite alternate ease-in-out;filter:drop-shadow(0 0 6px #ffc96b);}
+.wish-number-1 .wish-flame {animation-delay:1.4s,2.1s;}
+@keyframes wish-ignite {from{opacity:0;scale:.25}to{opacity:1;scale:1}}
+@keyframes wish-flicker {0%{scale:.9 1.08}100%{scale:1.12 .92}}
+.wish-smoke {opacity:0;animation:wish-smoke-drift 1.7s ease-out both;transform-box:fill-box;transform-origin:center bottom;}
+.wish-number-1 .wish-smoke {animation-delay:.1s;}
+@keyframes wish-smoke-drift {0%{opacity:.8;translate:0 0;scale:.8}100%{opacity:0;translate:7px -27px;scale:1.5}}
+.wish-controls {display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;animation:wish-soft-reveal 1.5s 1s ease both;}
+.wish-controls > p:first-child,.wish-congratulations {font:500 clamp(21px,6vw,28px)/1.3 'Caveat',cursive;color:#fff1dc;}
+.wish-instruction {font:400 13px/1.6 Georgia,serif;color:#e8c6b9;max-width:280px;}
+.wish-controls .wish-mic {border:1px solid #d7a471;border-radius:30px;padding:11px 24px;min-height:44px;background:#8c2937;color:#fff3dc;font:500 16px/1.3 'Caveat',cursive;cursor:pointer;}
+.wish-mic:disabled {opacity:.75;cursor:default;}
+.wish-controls .video-next {margin:0;min-height:44px;}
+.wish-privacy {font:400 10px/1.5 Georgia,serif;color:#c6a19a;max-width:260px;}
+.wish-finale {display:flex;flex-direction:column;align-items:center;gap:15px;width:100%;padding:15px 8px;animation:wish-soft-reveal 2s ease both;}
+.wish-keepsake {width:min(70%,210px);aspect-ratio:4/5;padding:8px 8px 22px;background:#fff5e4;box-shadow:0 10px 22px #17000866;transform:rotate(-4deg);}
+.wish-keepsake img {width:100%;height:100%;display:block;object-fit:cover;}
+.wish-finale h2 {font:400 clamp(30px,8vw,44px)/1.2 'Great Vibes',cursive;color:#fff0d7;margin-top:10px;}
+.wish-finale p {font:500 21px/1.4 'Caveat',cursive;max-width:350px;color:#fae1d2;}
+.wish-back {margin-top:10px;min-height:44px;}
+.wish-congratulations {animation:wish-soft-reveal 1.5s ease both;}
+@keyframes wish-soft-reveal {from{opacity:0;filter:blur(14px)}to{opacity:1;filter:blur(0)}}
+@media(max-height:680px) and (max-width:749px){.video-page.video-cake{padding-top:24px;}.wish-experience{gap:12px;}.wish-cake{width:min(85%,340px);}}
+@media(prefers-reduced-motion:reduce){.wish-experience *,.wish-experience *::before,.wish-experience *::after{animation:none!important;transition:none!important;}.wish-flame{opacity:1;}.wish-smoke{display:none;}}
+
+
+/* Unified candlelit romance theme, shared by every gift and the opening screen. */
+.video-birthday {
+  --romance-cream:#fff1d8;
+  --romance-gold:#e6b992;
+  --romance-muted:#e8c6b9;
+  --romance-paper:#fffaf1;
+  --romance-ink:#44272a;
+  background:radial-gradient(ellipse at 50% 36%,#650d1d 0%,#400711 48%,#26030b 100%);
+  background-attachment:fixed;
+  color:var(--romance-cream);
+}
+.video-birthday:has(.video-cake) {background:radial-gradient(ellipse at 50% 36%,#650d1d 0%,#400711 48%,#26030b 100%);background-attachment:fixed;}
+.video-birthday .video-page > h1,
+.video-birthday .video-page > .cover-script {
+  font:400 clamp(35px,9.5vw,58px)/1.18 'Great Vibes','Brush Script MT',cursive;
+  color:var(--romance-cream);letter-spacing:0;word-spacing:0;
+  text-shadow:0 2px 12px #e6b99218;text-wrap:balance;
+}
+.video-birthday .video-page.video-gifts > h1 {white-space:normal;}
+.video-birthday .video-message .video-letter h1 {font:400 clamp(30px,8vw,44px)/1.25 'Great Vibes',cursive;color:var(--romance-cream);}
+.video-birthday .video-message .video-letter {color:var(--romance-cream);}
+.video-birthday .video-hint,.video-birthday .video-footer {color:var(--romance-muted);}
+.video-birthday .video-next {color:var(--romance-cream);font-family:'Caveat',cursive;}
+.video-birthday .video-page.video-gifts > .video-gifts > button > span {color:var(--romance-cream);}
+.video-birthday .white-letter {background:var(--romance-paper);color:var(--romance-ink);}
+.video-birthday .video-polaroid,.video-birthday .wish-keepsake {background:#fff4df;}
+.video-birthday .song-scrapbook {background:radial-gradient(ellipse at 50% 40%,#762031,#500b19 85%);box-shadow:0 8px 24px #19000533;}
+.video-birthday .memory-gallery > .video-collage {background:#4d0b18;}
+.video-birthday .memory-gallery .collage-backdrop::after {background:#400711b3;}
+.video-birthday .song-fallback {color:var(--romance-gold);}
+.video-birthday .video-page.video-gifts > .video-gifts > button > .gift-image {filter:drop-shadow(0 5px 9px #19000533);}
+
+/* Final gift: full-bleed romantic photo with a cinematic title. */
+.video-page.video-final {width:min(100%,680px);padding:0 0 24px;gap:14px;justify-content:center;}
+.final-romantic-cover {position:relative;isolation:isolate;width:100%;min-height:65dvh;aspect-ratio:4/5;overflow:hidden;background:#400711;animation:final-romantic-reveal 2s ease both;}
+.final-romantic-cover > img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:sepia(.17) saturate(.85) brightness(.85);}
+.final-romantic-shade {position:absolute;inset:0;background:linear-gradient(180deg,#40071122 0%,transparent 30%,#26030b22 45%,#26030bd9 100%);}
+.final-romantic-copy {position:absolute;inset:auto 12px 9%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#fff1d8;animation:final-romantic-reveal 1.8s .5s ease both;}
+.final-romantic-copy p {font:400 clamp(12px,3vw,16px)/1.4 Georgia,serif;letter-spacing:.1em;}
+.final-romantic-copy h1 {font:400 clamp(25px,6.8vw,48px)/1.15 Georgia,serif;color:#fff5e9;letter-spacing:.025em;text-shadow:0 2px 12px #26030b;}
+.final-romantic-copy h2 {font:400 clamp(40px,10vw,64px)/1.15 'Great Vibes',cursive;color:#f1d4b1;}
+@keyframes final-romantic-reveal {from{opacity:0;filter:blur(16px)}to{opacity:1;filter:blur(0)}}
+@media(max-width:749px){.video-birthday:has(.video-final){padding:0;}.video-page.video-final{width:100%;}.final-romantic-cover{min-height:75dvh;aspect-ratio:auto;}.video-final .video-next{margin:0;}}
+@media(prefers-reduced-motion:reduce){.final-romantic-cover,.final-romantic-copy{animation:none;}}
+
+
+/* Full-viewport movie-like ending. Keep faces clear and the dedication below them. */
+.video-birthday:has(.video-final){padding:0;min-height:100dvh;}
+.video-birthday .video-page.video-final{width:100%;max-width:none;min-height:100dvh;gap:0;padding:0;margin:0;}
+.cinematic-ending{position:relative;isolation:isolate;width:100%;min-height:100dvh;overflow:hidden;background:#26030b;}
+.ending-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%;filter:sepia(.13) saturate(.92) brightness(.94);animation:ending-photo-appear 2s ease both,ending-photo-zoom 24s linear both;}
+.ending-shade{position:absolute;inset:0;background:linear-gradient(180deg,#26030b12,transparent 25%,transparent 44%,#26030b38 60%,#26030bbd 82%,#26030bf5 100%);}
+.ending-dedication{position:absolute;inset:auto 16px max(24px,env(safe-area-inset-bottom)) ;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;text-align:center;color:#fff1d8;text-shadow:0 2px 10px #26030b;}
+.ending-intro{font:400 clamp(24px,6vw,38px)/1.3 'Great Vibes',cursive;animation:ending-intro-reveal 5s ease both;}
+.ending-title{animation:ending-copy-reveal 2s ease both;}
+.cinematic-ending .ending-title h1{font:400 clamp(23px,6.5vw,48px)/1.2 Georgia,serif;letter-spacing:.025em;color:#fff4df;}
+.ending-title h2{font:400 clamp(42px,12vw,68px)/1.2 'Great Vibes',cursive;color:#f4d8b4;margin:8px 0 0;}
+.ending-close{animation:ending-copy-reveal 1.5s ease both;}
+.ending-close p{font:italic 400 clamp(13px,3.8vw,19px)/1.5 Georgia,serif;}
+.ending-close .video-next{font:500 18px/1.2 'Caveat',cursive;min-height:44px;margin-top:5px;color:#f4d8b4;}
+.ending-dust{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.ending-dust i{position:absolute;left:var(--dust-x);bottom:-8px;width:3px;height:3px;border-radius:50%;background:#f8d69b;box-shadow:0 0 7px #ffc979;animation:ending-dust-rise var(--dust-time) var(--dust-delay) linear infinite;opacity:0;}
+@keyframes ending-photo-appear{from{opacity:0}to{opacity:1}}
+@keyframes ending-photo-zoom{from{transform:scale(1)}to{transform:scale(1.065)}}
+@keyframes ending-copy-reveal{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:blur(0)}}
+@keyframes ending-intro-reveal{0%{opacity:0;filter:blur(14px)}30%,70%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(8px)}}
+@keyframes ending-dust-rise{0%{transform:translateY(0);opacity:0}20%,65%{opacity:.5}100%{transform:translate(12px,-100dvh);opacity:0}}
+@media(min-width:750px){.ending-photo{object-fit:contain;background:#26030b;}.ending-shade{background:linear-gradient(180deg,transparent 40%,#26030b99 80%,#26030be0 100%);}}
+@media(prefers-reduced-motion:reduce){.cinematic-ending *{animation:none!important;}.ending-dust{display:none;}}
+
+
+/* A visible gust bends the candle flames before extinguishing them. */
+.wish-blowing .wish-flame {
+  animation:wish-flame-blow .85s ease-in-out forwards;
+  transform-origin:center bottom;
+}
+.wish-blowing .wish-number-1 .wish-flame {
+  animation-delay:.18s;
+}
+.wish-blowing .wish-candle-glow {
+  opacity:0;
+  transition:opacity 1.1s ease-out;
+}
+@keyframes wish-flame-blow {
+  0% {opacity:1;transform:rotate(0deg) scale(1);}
+  22% {opacity:1;transform:rotate(32deg) scale(.85,1.15);}
+  45% {opacity:.85;transform:rotate(-24deg) scale(.65,.8);}
+  72% {opacity:.4;transform:rotate(48deg) scale(.32,.5);}
+  100% {opacity:0;transform:rotate(55deg) scale(.04,.08);}
+}
+.wish-blown .wish-smoke {
+  animation:wish-smoke-drift 2.1s ease-out both;
+}
+.wish-blown .wish-number-1 .wish-smoke {animation-delay:.15s;}
+.wish-controls .video-next:disabled {opacity:.7;cursor:default;}
+@media(prefers-reduced-motion:reduce){
+  .wish-blowing .wish-flame{animation:none!important;}
+}
+
+/* Let the explicit Web Animation control the gust without competing CSS keyframes. */
+.wish-blowing .wish-flame,.wish-blowing .wish-number-1 .wish-flame {animation:none;transform-box:fill-box;transform-origin:center bottom;}
+.wish-blowing .wish-candle-glow {transition:opacity 1.8s ease-out;}
+.wish-input-meter {display:flex;flex-direction:column;align-items:center;gap:5px;width:min(240px,100%);}
+.wish-input-meter meter {width:100%;height:12px;accent-color:#e6b992;}
+.wish-input-meter small {font:11px Georgia,serif;color:#e8c6b9;}
+.wish-input-meter .video-next {font-size:15px;min-height:32px;padding:4px 12px;}
+
+/* Explicit candle extinguishing sequence. Retain the flame during the full gust. */
+.wish-experience .wish-blowing .wish-flame {
+  animation: visible-candle-gust 2.1s ease-in-out both !important;
+  transform-box:fill-box;
+  transform-origin:50% 100%;
+}
+.wish-experience .wish-blowing .wish-number-1 .wish-flame {animation-delay:.35s !important;}
+@keyframes visible-candle-gust {
+  0% {opacity:1;transform:rotate(0) scale(1);}
+  15% {opacity:1;transform:rotate(40deg) scale(.8,1.3);}
+  30% {opacity:1;transform:rotate(-30deg) scale(.85,1);}
+  45% {opacity:.95;transform:rotate(50deg) scale(.65,1.15);}
+  60% {opacity:.75;transform:rotate(-22deg) scale(.6,.8);}
+  80% {opacity:.35;transform:rotate(60deg) scale(.35,.5);}
+  100% {opacity:0;transform:rotate(65deg) scale(.03);}
+}
+.wish-experience .wish-blowing .wish-smoke,.wish-experience .wish-blown .wish-smoke {
+  animation:visible-candle-smoke 2.5s 1.8s ease-out both;
+}
+@keyframes visible-candle-smoke {0%{opacity:0;transform:translate(0,0)}20%{opacity:.8}100%{opacity:0;transform:translate(12px,-35px)}}
+@media(prefers-reduced-motion:reduce){
+  .wish-experience .wish-blowing .wish-flame{animation-name:gentle-candle-out!important;animation-duration:2.1s!important;animation-delay:0s!important;}
+  @keyframes gentle-candle-out{from{opacity:1}to{opacity:0}}
+}
+
+/* Discreet background music control, independent of the gift navigation. */
+.video-birthday > .romance-music-toggle {position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:20;width:44px;height:44px;display:grid;place-items:center;border:1px solid #e6b99255;border-radius:50%;background:#40071188;color:#fff1d8;font:22px Georgia,serif;cursor:pointer;}

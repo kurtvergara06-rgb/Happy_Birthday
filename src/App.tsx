@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
-import { ArrowLeft, Heart, Download } from 'lucide-react'
+import { Heart, Download } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import QRCode from 'qrcode'
 import { birthday } from './config'
@@ -24,73 +24,192 @@ function Starfield() {
   </div>
 }
 
-function Cake({ blown }: { blown: boolean }) {
-  return <div className={`cake-stage couture-cake ${blown ? 'blown' : ''}`} aria-label={blown ? 'Birthday cake with candles extinguished' : 'Strawberry rose birthday cake with five lit candles'} role="img">
-    <div className="cake-glow" />
-    <div className="cake-orbit" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ '--angle': `${i * 22.5}deg`, '--delay': `${-i * .32}s` } as CSSProperties}>✦</i>)}</div>
-    <div className="cake">
-      <svg className="cake-art" viewBox="0 0 360 280" aria-hidden="true">
-        <defs>
-          <linearGradient id="sponge"><stop stopColor="#9f456f"/><stop offset=".24" stopColor="#f4b2c4"/><stop offset=".52" stopColor="#ffddd5"/><stop offset=".83" stopColor="#e79aaf"/><stop offset="1" stopColor="#9e4c70"/></linearGradient>
-          <radialGradient id="icing" cx=".35" cy=".2" r=".9"><stop stopColor="#fff8ea"/><stop offset=".65" stopColor="#f9c7c7"/><stop offset="1" stopColor="#b66b8c"/></radialGradient>
-          <linearGradient id="dish" x2=".1" y2="1"><stop stopColor="#fff0d9"/><stop offset=".48" stopColor="#e6b4bc"/><stop offset="1" stopColor="#81516e"/></linearGradient>
-          <radialGradient id="fruit" cx=".32" cy=".23" r=".8"><stop stopColor="#ffb69a"/><stop offset=".4" stopColor="#e95771"/><stop offset="1" stopColor="#8b2046"/></radialGradient>
-          <radialGradient id="rose" cx=".35" cy=".2"><stop stopColor="#fff0e3"/><stop offset=".55" stopColor="#f4a5b7"/><stop offset="1" stopColor="#ac4e76"/></radialGradient>
-          <filter id="cake-shadow"><feDropShadow dx="0" dy="7" stdDeviation="5" floodColor="#351127" floodOpacity=".35"/></filter>
-          <pattern id="crumb" width="9" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#fff0da" opacity=".4"/><circle cx="7" cy="8" r=".65" fill="#a24f73" opacity=".23"/></pattern>
-          <g id="berry"><path d="M0 0C-22-12-26 9-14 25Q0 45 14 25C26 9 22-12 0 0Z" fill="url(#fruit)"/><path d="M0 1L-12-5-4-5 0-13 5-5 13-7 6 2Z" fill="#729264"/>{Array.from({length:12},(_,j)=><ellipse key={j} cx={(j%3-1)*8+(Math.floor(j/3)%2)*3} cy={6+Math.floor(j/3)*7} rx="1.2" ry="2" fill="#ffe0aa" transform={`rotate(16 ${(j%3-1)*8} ${6+Math.floor(j/3)*7})`}/>)}</g>
-          <g id="rosette"><circle r="14" fill="url(#rose)"/>{Array.from({length:6},(_,j)=><ellipse key={j} rx="8" ry="5" cy="-6" transform={`rotate(${j*60})`} fill="url(#rose)" stroke="#b76b86" strokeWidth=".6"/>)}<path d="M-5 3Q-8-6 2-6Q9-4 4 3Q0 6-2 1Q-2-2 2-1" fill="none" stroke="#b76b86" strokeWidth="1.2"/></g>
-        </defs>
-        <g filter="url(#cake-shadow)">
-          <ellipse cx="180" cy="242" rx="169" ry="30" fill="#80536e"/>
-          <ellipse cx="180" cy="235" rx="170" ry="30" fill="url(#dish)" stroke="#ffe6cb" strokeWidth="1.4"/>
-          <path d="M39 133Q180 91 321 133V218C321 257 39 257 39 218Z" fill="url(#sponge)"/>
-          <path d="M39 133Q180 91 321 133V218C321 257 39 257 39 218Z" fill="url(#crumb)"/>
-          <path d="M40 200Q180 240 320 200M40 208Q180 248 320 208" fill="none" stroke="#fff0d9" strokeWidth="1.4" opacity=".7"/>
-          <ellipse cx="180" cy="132" rx="141" ry="43" fill="url(#icing)"/>
-          <path d="M39 133Q180 198 321 133L321 153Q310 177 296 154Q280 191 266 164Q249 198 232 173Q216 205 199 178Q180 205 161 178Q144 205 128 173Q111 198 94 164Q80 191 64 154Q50 177 39 153Z" fill="url(#icing)" stroke="#f9d9d0" strokeWidth=".9"/>
-          {Array.from({length:13},(_,i)=> <use key={i} href="#rosette" transform={`translate(${54+i*21} ${142+25*Math.sin(i*Math.PI/12)}) scale(.65)`}/>)}
-          {Array.from({length:12},(_,i)=> <circle key={i} cx={58+i*22} cy={220+15*Math.sin(i*Math.PI/11)} r="3.5" fill="#fff1d9" stroke="#d998a8" strokeWidth=".6"/>)}
-          <path d="M180 222C171 214 155 206 161 195C166 185 176 190 180 196C184 190 194 185 199 195C205 206 189 214 180 222Z" fill="#a93762" stroke="#f4b4be" strokeWidth="1.8"/>
-          <use href="#berry" transform="translate(74 105) rotate(-24) scale(.83)"/>
-          <use href="#berry" transform="translate(286 105) rotate(24) scale(.83)"/>
-          <use href="#rosette" transform="translate(106 133) scale(1.05)"/>
-          <use href="#rosette" transform="translate(254 133) scale(1.05)"/>
-          <use href="#rosette" transform="translate(180 148) scale(.8)"/>
-          {Array.from({length:22},(_,i)=><circle key={i} cx={88+(i*43)%184} cy={107+(i*17)%30} r={i%3===0?2:1.1} fill={i%2?'#fce8ba':'#df879f'}/>)}
-        </g>
-      </svg>
-      <div className="candles">{Array.from({ length: 5 }, (_, i) => <div className="candle" key={i} style={{ '--delay': `${i * -0.24}s`, '--candle-height': `${i === 2 ? 56 : i % 2 ? 47 : 40}px` } as CSSProperties}><span className="flame" /><span className="wick" /><span className="candle-smoke" /></div>)}</div>
-    </div>
+function Cake({ blown, blowing }: { blown: boolean; blowing: boolean }) {
+  const heart = 'M180 128 C142 65 37 69 28 132 C17 190 109 223 180 265 C251 223 343 190 332 132 C323 69 218 65 180 128Z'
+  return <div className={`wish-cake ${blown ? 'wish-blown' : blowing ? 'wish-blowing' : ''}`} role="img" aria-label={blown ? 'Heart-shaped cake with extinguished number 22 candles' : 'Vintage heart-shaped birthday cake with two lit number 2 candles'}>
+    <div className="wish-candle-glow" />
+    <svg viewBox="0 0 360 340" aria-hidden="true">
+      <defs>
+        <linearGradient id="wish-side" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f4d9b6"/><stop offset=".5" stopColor="#fff2d9"/><stop offset="1" stopColor="#cfab83"/></linearGradient>
+        <radialGradient id="wish-top" cx=".45" cy=".35" r=".75"><stop stopColor="#fffaf0"/><stop offset="1" stopColor="#e8c8a4"/></radialGradient>
+        <linearGradient id="wish-icing"><stop stopColor="#590817"/><stop offset=".5" stopColor="#b84150"/><stop offset="1" stopColor="#780b20"/></linearGradient>
+        <linearGradient id="wish-plate" x2="0" y2="1"><stop stopColor="#fff4dc"/><stop offset="1" stopColor="#b89573"/></linearGradient>
+        <linearGradient id="wish-number"><stop stopColor="#fff8df"/><stop offset=".5" stopColor="#e5bb77"/><stop offset="1" stopColor="#ad713f"/></linearGradient>
+        <radialGradient id="wish-fire"><stop stopColor="#fff"/><stop offset=".45" stopColor="#ffe6a1"/><stop offset="1" stopColor="#e79038"/></radialGradient>
+        <filter id="wish-shadow"><feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#180005" floodOpacity=".45"/></filter>
+        <g id="wish-rosette"><circle r="9" fill="#79152a"/><path d="M-6 1Q-7-8 2-7Q10-4 5 3Q1 8-4 3Q-5-2 1-3Q5-1 1 2" stroke="#d27478" strokeWidth="1.8" fill="none"/></g>
+      </defs>
+      <ellipse cx="180" cy="288" rx="169" ry="27" fill="#190006" opacity=".55"/>
+      <ellipse cx="180" cy="278" rx="171" ry="30" fill="url(#wish-plate)" stroke="#fce1b4" strokeWidth="2"/>
+      <g filter="url(#wish-shadow)">
+        <path d={heart} transform="translate(0 33)" fill="url(#wish-side)" stroke="#bd9274" strokeWidth="2"/>
+        <path d="M28 132V165C17 223 109 256 180 298C251 256 343 223 332 165V132" fill="url(#wish-side)" stroke="#bd9274" strokeWidth="1.5"/>
+        <path d={heart} fill="url(#wish-top)" stroke="#e9caaa" strokeWidth="2"/>
+        <path d={heart} fill="none" stroke="url(#wish-icing)" strokeWidth="10" strokeLinecap="round" strokeDasharray="2 10"/>
+        <path d="M36 175Q51 190 66 186Q83 215 100 208Q120 238 137 230Q158 258 180 252Q202 258 223 230Q240 238 260 208Q277 215 294 186Q309 190 324 175" stroke="#8f2034" strokeWidth="4" fill="none"/>
+        <g>{[[50,135],[69,108],[99,101],[129,112],[180,150],[231,112],[261,101],[291,108],[310,135],[294,172],[267,194],[236,215],[207,235],[180,251],[153,235],[124,215],[93,194],[66,172]].map(([x,y],i)=><use key={i} href="#wish-rosette" transform={`translate(${x} ${y}) scale(.85)`}/>)}</g>
+        <text x="180" y="191" textAnchor="middle" fill="#86172b" fontFamily="Great Vibes, cursive" fontSize="25">Happy Birthday</text>
+        <text x="180" y="216" textAnchor="middle" fill="#86172b" fontFamily="Great Vibes, cursive" fontSize="26">Mahal</text>
+      </g>
+      {[0,1].map(i=><g className={`wish-number wish-number-${i}`} key={i} transform={`translate(${139+i*81} 0)`}>
+        <text x="0" y="132" textAnchor="middle" fontSize="96" fontWeight="bold" fontFamily="Georgia, serif" stroke="#8f2337" strokeWidth="6" paintOrder="stroke" fill="url(#wish-number)">2</text>
+        <path d="M0 60V51" stroke="#422020" strokeWidth="2.5"/>
+        {!blown && <g className="wish-flame" key={blowing ? 'gust' : 'lit'}><ellipse cx="0" cy="36" rx="13" ry="19" fill="#ffae54" opacity=".24"/><path d="M0 13Q-21 36-9 45Q0 52 9 45Q20 35 0 13Z" fill="url(#wish-fire)"/><ellipse cx="0" cy="40" rx="3" ry="7" fill="#fffbea"/></g>}
+        {(blowing || blown) && <path key="smoke" className="wish-smoke" d="M0 51C-12 35 15 29 0 16S-5 -1 7 -10" stroke="#e2c9bf" fill="none" strokeWidth="3" strokeLinecap="round"/>}
+      </g>)}
+    </svg>
+  </div>
+}
+
+function BirthdayWish({ onBack, allOpened }: { onBack: () => void; allOpened: boolean }) {
+  const [blown, setBlown] = useState(false)
+  const [blowing, setBlowing] = useState(false)
+  const blowTimer = useRef<number | null>(null)
+  const [micLevel, setMicLevel] = useState(0)
+  const [micError, setMicError] = useState('')
+  const [mic, setMic] = useState<'idle' | 'requesting' | 'listening' | 'unavailable'>('idle')
+  const [finished, setFinished] = useState(false)
+  const session = useRef<{stream?: MediaStream; context?: AudioContext; frame?: number; active: boolean}>({active:false})
+  const mounted = useRef(true)
+  const done = useRef(false)
+  function stopListening() {
+    const s = session.current
+    s.active = false
+    if (s.frame !== undefined) cancelAnimationFrame(s.frame)
+    s.stream?.getTracks().forEach(track => track.stop())
+    if (s.context && s.context.state !== 'closed') void s.context.close().catch(()=>{})
+    session.current = {active:false}
+  }
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false; stopListening(); if (blowTimer.current !== null) window.clearTimeout(blowTimer.current) }
+  }, [])
+  useEffect(() => {
+    if (!blown) return
+    const id = window.setTimeout(()=>setFinished(true), 1600)
+    return () => window.clearTimeout(id)
+  }, [blown])
+  function blowOut() {
+    if (done.current || !mounted.current) return
+    done.current = true
+    stopListening()
+    setMic('idle')
+    setBlowing(true)
+    setMicLevel(0)
+    blowTimer.current = window.setTimeout(() => {
+      setBlown(true)
+      setBlowing(false)
+      celebrate()
+    }, 2600)
+  }
+  async function enableMic() {
+    if (done.current || session.current.active) return
+    if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
+      setMicError('Microphone requires HTTPS or localhost and a supported browser.')
+      setMic('unavailable'); return
+    }
+    const s = {active:true} as typeof session.current
+    session.current = s
+    setMicError('')
+    setMic('requesting')
+    try {
+      // Resume from the actual button gesture, before the asynchronous permission prompt.
+      const context = new AudioContext()
+      s.context = context
+      const resume = context.resume()
+      void resume.catch(()=>{})
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true})
+      if (!mounted.current || !s.active || done.current) { stream.getTracks().forEach(t=>t.stop()); return }
+      s.stream = stream
+      await resume
+      if (!mounted.current || !s.active || done.current) return
+      if (context.state !== 'running') await context.resume()
+      const analyser = context.createAnalyser()
+      analyser.fftSize = 1024
+      context.createMediaStreamSource(stream).connect(analyser)
+      const samples = new Float32Array(analyser.fftSize)
+      const started = performance.now()
+      let baseline = .003
+      let sustained = 0
+      let lastMeter = 0
+      setMic('listening')
+      function measure() {
+        if (!s.active || !mounted.current || done.current) return
+        analyser.getFloatTimeDomainData(samples)
+        let sum = 0
+        for (const sample of samples) sum += sample * sample
+        const rms = Math.sqrt(sum / samples.length)
+        const now = performance.now()
+        if (now-lastMeter >= 80) { setMicLevel(Math.min(100, Math.round(rms*1200))); lastMeter = now }
+        if (now-started < 350) baseline = baseline*.9 + Math.min(rms,.025)*.1
+        else {
+          const threshold = Math.max(.009, Math.min(.045, baseline*2.2+.003))
+          if (rms > threshold) {
+            if (!sustained) sustained = now
+            if (now-sustained >= 100) { blowOut(); return }
+          } else sustained = 0
+        }
+        s.frame = requestAnimationFrame(measure)
+      }
+      s.frame = requestAnimationFrame(measure)
+    } catch (error) {
+      if (session.current === s) {
+        stopListening()
+        if (mounted.current && !done.current) {
+          setMicError(error instanceof Error && error.name === 'NotAllowedError' ? 'Microphone permission denied. Allow it in browser site settings and try again.' : 'Could not access your microphone. Check the selected input device and browser permissions.')
+          setMic('unavailable')
+        }
+      }
+    }
+  }
+  return <div className={`wish-experience ${blown ? 'wish-celebrated' : ''}`}>
+    <p className="wish-eyebrow">A little birthday surprise</p>
+    <h1>{blown ? 'Happy 22nd Birthday, Mahal! ♡' : 'Make a wish, Mahal'}</h1>
+    <Cake blown={blown} blowing={blowing}/>
+    {!blown ? <div className="wish-controls">
+      <p>Close your eyes and make a wish.</p>
+      <p className="wish-instruction">{mic === 'listening' ? 'Now blow gently towards your microphone!' : 'Blow out your candles and let your wish come true.'}</p>
+      <button type="button" className="wish-mic" onClick={()=>void enableMic()} disabled={blowing||mic==='requesting'||mic==='listening'}>{mic==='requesting'?'Allow microphone access…':mic==='listening'?'Listening for your wish…':'Enable microphone ♡'}</button>
+      {mic==='listening' && <div className="wish-input-meter"><meter min={0} max={100} value={micLevel} aria-label="Microphone input level"/><small>Microphone input · blow gently</small><button type="button" className="video-next" onClick={()=>{stopListening();setMic('idle');setMicLevel(0)}}>Retry microphone</button></div>}
+      {mic==='unavailable' && <p className="wish-instruction" role="status">{micError} You can still tap to blow out the candles.</p>}
+      <button type="button" className="video-next" onClick={blowOut} disabled={blowing}>{blowing ? "Making your wish come true…" : "Tap to blow out the candles ♡"}</button>
+      <p className="wish-privacy">Microphone audio is processed on your device only, never recorded or uploaded.</p>
+    </div> : <p className="wish-congratulations" role="status">May all your wishes come true, Mahal.</p>}
+    {finished && <div className="wish-finale">
+      <div className="wish-keepsake"><img src={asset(birthday.messagePhotos[0])} alt="A special moment together"/></div>
+      <h2>Happy Monthsary, Mahal!</h2>
+      <p>Another birthday, another month together, and so many more memories to make. I hope this year brings you everything your heart wishes for.</p>
+      <p>Here's to more birthdays and monthsaries together. ♡</p>
+    </div>}
+    <button className="video-next wish-back" type="button" onClick={onBack}>{allOpened ? 'Next →' : 'Back to gifts →'}</button>
   </div>
 }
 
 function celebrate() {
   if (reducedMotion()) return
-  const colors = ['#fcb7ce', '#fff0dc', '#d9a3f7', '#ffdf9f', '#c0b6ff']
+  const colors = ['#d9a24f', '#fff0dc', '#a62c49', '#ffdf9f', '#eaa0ae']
   void confetti({ particleCount: 90, spread: 85, startVelocity: 35, origin: { y: 0.58 }, colors, disableForReducedMotion: true })
   void confetti({ particleCount: 45, angle: 60, spread: 65, origin: { x: 0, y: 0.7 }, colors, disableForReducedMotion: true })
   void confetti({ particleCount: 45, angle: 120, spread: 65, origin: { x: 1, y: 0.7 }, colors, disableForReducedMotion: true })
 }
 
-function saveKeepsake() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1080; canvas.height = 1440
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-  const bg = ctx.createLinearGradient(0, 0, 650, 1440)
-  bg.addColorStop(0, '#10152f'); bg.addColorStop(0.58, '#34234b'); bg.addColorStop(1, '#87536c')
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1440)
-  ctx.fillStyle = '#f6d8ef'
-  for (let i = 0; i < 210; i++) { ctx.globalAlpha = 0.25 + (i % 5) / 7; ctx.beginPath(); ctx.arc((i * 97.37) % 1080, (i * 149.17) % 1440, i % 9 === 0 ? 3 : 1.4, 0, Math.PI * 2); ctx.fill() }
-  ctx.globalAlpha = 1; ctx.strokeStyle = '#f8b7d3'; ctx.lineWidth = 3; ctx.strokeRect(58, 58, 964, 1324)
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffeff5'
-  ctx.font = 'italic 55px Georgia'; ctx.fillText('A Little Universe for You', 540, 210)
-  ctx.font = '86px Georgia'; ctx.fillText('Happy Birthday', 540, 575)
-  ctx.font = 'italic 80px Georgia'; ctx.fillText(birthday.name, 540, 700, 870)
-  ctx.font = '100px Georgia'; ctx.fillText('♡', 540, 850)
-  ctx.font = 'italic 36px Georgia'; ctx.fillText('With all my love,', 540, 1100); ctx.fillText(birthday.sender, 540, 1160, 850)
-  canvas.toBlob(blob => { if (!blob) return; const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'a-little-universe-keepsake.png'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000) }, 'image/png')
+function RomanticEnding({ onReplay }: { onReplay: () => void }) {
+  const [stage, setStage] = useState(() => reducedMotion() ? 3 : 0)
+  useEffect(() => {
+    if (reducedMotion()) return
+    const timers = [2000, 7000, 10500].map((delay, i) => window.setTimeout(()=>setStage(i+1),delay))
+    return () => timers.forEach(timer=>window.clearTimeout(timer))
+  }, [])
+  return <div className="cinematic-ending">
+    <img className="ending-photo" src={asset("images/IMG_20261213_160839_432.jpg")} alt="A cherished photograph of us together"/>
+    <div className="ending-shade" aria-hidden="true"/>
+    <div className="ending-dust" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--dust-x': `${(i*37+11)%100}%`, '--dust-delay': `${-i*.8}s`, '--dust-time': `${8+i%5}s`} as CSSProperties}/>)}</div>
+    <div className="ending-dedication" aria-live="polite">
+      {stage === 1 && <p className="ending-intro">Of all the moments in my life,<br/>my favorites are the ones with you.</p>}
+      {stage >= 2 && <div className="ending-title"><h1>HAPPY MONTHSARY<br/>&amp; 22ND BIRTHDAY</h1><h2>Mahal ♡</h2></div>}
+      {stage >= 3 && <div className="ending-close"><p>Here’s to many more years of us.</p><button type="button" className="video-next" onClick={onReplay}>Replay our memories ♡</button></div>}
+    </div>
+  </div>
 }
 
 function QRView() {
@@ -111,33 +230,112 @@ function Surprise() {
   const [page, setPage] = useState('cover')
   const [leaving, setLeaving] = useState(false)
   const [opened, setOpened] = useState(false)
-  const [blown, setBlown] = useState(false)
+  const [giftsSeen, setGiftsSeen] = useState(false)
+  const [openedGifts, setOpenedGifts] = useState<string[]>([])
+  const allOpened = ['message', 'memory', 'flowers', 'cake'].every(gift => openedGifts.includes(gift))
+  const backgroundAudio = useRef<HTMLAudioElement>(null)
+  const [musicMuted, setMusicMuted] = useState(false)
+  const [musicPlaying, setMusicPlaying] = useState(false)
+  const giftGrid = useRef<HTMLDivElement>(null)
+  function startMusic() {
+    const audio = backgroundAudio.current
+    if (!audio || audio.muted || page === 'song') return
+    audio.volume = .15
+    void audio.play().catch(()=>{})
+  }
+  useEffect(() => {
+    const audio = backgroundAudio.current
+    if (!audio) return
+    audio.volume = .15
+    if (page === 'song' || musicMuted) audio.pause()
+    else void audio.play().catch(()=>{})
+  }, [page, musicMuted])
+  const messageScene = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!['message', 'memory', 'flowers', 'song'].includes(page) || !messageScene.current) return
+    const selectors = page === 'song' ? 'h1, .song-video, .song-stamp, .song-decoration, .video-next' : page === 'flowers' ? 'h1, .flower-card-paper, .flower-frame-art, .flower-stars, .flower-bouquet-art, .flower-vinyl-button, .video-next' : page === 'memory' ? 'h1, .filmstrip, .white-letter' : '.message-photos, .video-letter h1, .video-letter p, .video-next'
+    const elements = messageScene.current.querySelectorAll<HTMLElement>(selectors)
+    const animations = Array.from(elements, (element, index) => element.animate(
+      [{ opacity: 0, filter: 'blur(14px)' }, { opacity: 1, filter: 'blur(0px)' }],
+      { duration: 1500, delay: 300 + index * (page === 'message' ? 650 : 500), easing: 'ease-in-out', fill: 'both' }
+    ))
+    return () => animations.forEach(animation => animation.cancel())
+  }, [page])
+
+  useEffect(() => {
+    if (page !== 'memory' || !messageScene.current) return
+    const gallery = messageScene.current.querySelector<HTMLElement>('.memory-gallery')
+    if (!gallery) return
+    const canvas = gallery.querySelector<HTMLElement>('.video-collage')
+    const photos = Array.from(gallery.querySelectorAll<HTMLElement>('.video-polaroid'))
+    if (!canvas) return
+    const animations: Animation[] = []
+    let revealed = false
+    function revealOnScroll() {
+      if (!gallery || !canvas || revealed || window.scrollY < 24) return
+      const bounds = gallery.getBoundingClientRect()
+      if (bounds.top > window.innerHeight * 0.8 || bounds.bottom < 0) return
+      revealed = true
+      animations.push(canvas.animate(
+        [{ opacity: 0, filter: 'blur(12px)' }, { opacity: 1, filter: 'blur(0px)' }],
+        { duration: 1800, easing: 'ease-in-out', fill: 'both' }
+      ))
+      photos.forEach((photo, i) => animations.push(photo.animate(
+        [{ opacity: 0, filter: 'blur(18px)' }, { opacity: 1, filter: 'blur(0px)' }],
+        { duration: 2100, delay: 350 + i * 500, easing: 'ease-in-out', fill: 'both' }
+      )))
+      gallery.classList.add('gallery-revealed')
+      window.removeEventListener('scroll', revealOnScroll)
+    }
+    window.addEventListener('scroll', revealOnScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', revealOnScroll); animations.forEach(animation => animation.cancel()); gallery.classList.remove('gallery-revealed') }
+  }, [page])
+
+  useEffect(() => {
+    if (page !== 'gifts' || giftsSeen || !giftGrid.current) return
+    const grid = giftGrid.current
+    const animations: Animation[] = []
+    const sequence = ['.reveal-teddy', '.reveal-letter', '.reveal-flowers', '.reveal-cake']
+    sequence.forEach((selector, index) => {
+      const gift = grid.querySelector<HTMLElement>(selector)
+      if (!gift) return
+      animations.push(gift.animate([{ opacity: 0, filter: 'blur(14px)' }, { opacity: 1, filter: 'blur(0px)' }], {
+        duration: 1300, delay: 450 + index * 500, easing: 'ease-in-out', fill: 'both'
+      }))
+    })
+    return () => animations.forEach(animation => animation.cancel())
+  }, [page, giftsSeen])
   const timer = useRef<number | null>(null)
-  const order = ['cover','gifts','message','memory','collage','flowers','cake','final']
+  const order = ['cover','gifts','message','memory','flowers','cake','final']
   useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current) }, [])
+  useEffect(() => { window.scrollTo(0, 0) }, [page])
   function go(next: string) {
     if (timer.current !== null || next === page) return
+    if (page === 'gifts') {
+      setGiftsSeen(true)
+      if (['message', 'memory', 'flowers', 'cake'].includes(next)) setOpenedGifts(previous => previous.includes(next) ? previous : [...previous, next])
+    }
     if (next === 'cover') setOpened(false)
     if (reducedMotion()) { setPage(next); return }
     setLeaving(true)
     timer.current = window.setTimeout(() => { setPage(next); setLeaving(false); timer.current = null }, 260)
   }
+  function finishGift() { go(allOpened ? 'final' : 'gifts') }
   function open() {
+    startMusic()
     if (opened) return
     setOpened(true)
-    if (document.fullscreenEnabled && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined)
     if (timer.current !== null) return
     timer.current = window.setTimeout(() => { timer.current = null; go('gifts') }, reducedMotion() ? 0 : 850)
   }
   function advance() {
     if (page === 'cover') { open(); return }
-    if (page === 'gifts') return
-    if (page === 'cake' && !blown) { setBlown(true); celebrate(); return }
+    if (page === 'gifts' || page === 'message' || page === 'memory' || page === 'flowers' || page === 'song' || page === 'cake') return
     const next = order[order.indexOf(page)+1]
     if (next) go(next)
   }
   function tap(event: MouseEvent<HTMLElement>) {
-    if (!(event.target instanceof Element) || event.target.closest('button,a,input,textarea,video') || leaving || window.getSelection()?.toString()) return
+    if (!(event.target instanceof Element) || event.target.closest('button,a,input,textarea,video,iframe') || leaving || window.getSelection()?.toString()) return
     advance()
   }
   function photo(i: number) {
@@ -145,22 +343,32 @@ function Surprise() {
     return item?.photo ? <img src={asset(item.photo)} alt={item.title}/> : <span className="photo-empty">♡<small>Add photo {i+1}</small></span>
   }
   return <main className="video-birthday" onClick={tap}>
-    {page !== 'cover' && <button className="video-back" aria-label="Return to gifts" onClick={() => go(page === 'gifts' ? 'cover' : 'gifts')}><ArrowLeft size={19}/></button>}
-    <section key={page} className={`video-page ${leaving ? 'video-exit' : ''} video-${page}`}>
-      {page === 'cover' && <><h1 className="cover-script">Happy Birthday, Love!</h1><button className="cover-envelope" onClick={open} aria-label="Open envelope"><img className={opened ? "cover-image opening-image" : "cover-image"} src={asset("images/crimson-envelope.png")} alt="Crimson envelope with antique gold wax seal"/></button><p className="video-hint">tap the envelope for the surprise...</p></>}
-      {page === 'message' && <><div className="message-photos"><div className="video-polaroid">{photo(0)}</div><div className="balloon-pair" aria-hidden="true"><Heart fill="currentColor"/><Heart fill="currentColor"/></div></div><div className="video-letter"><h1>To my love,</h1>{birthday.letter.map((line,i)=><p key={i}>{line}</p>)}<p>Happy Birthday, {birthday.name}! ♡</p><p>Forever yours,<br/>{birthday.sender}</p></div><button className="video-next" onClick={()=>go('gifts')}>Gifts for you →</button></>}
-      {page === 'gifts' && <><h1>Gifts for you</h1><div className="video-gifts">
+    <audio ref={backgroundAudio} src={asset(birthday.music)} preload="auto" loop muted={musicMuted} onPlay={()=>setMusicPlaying(true)} onPause={()=>setMusicPlaying(false)} onError={()=>setMusicPlaying(false)}/>
+    {page !== 'song' && <button type="button" className="romance-music-toggle" aria-label={musicPlaying ? 'Pause background music' : 'Play background music'} onClick={()=>{if(musicPlaying){setMusicMuted(true);backgroundAudio.current?.pause()}else{setMusicMuted(false);const audio=backgroundAudio.current;if(audio){audio.muted=false;audio.volume=.15;void audio.play().catch(()=>{})}}}}>{musicPlaying ? '♫' : '♪'}</button>}
+    <section key={page} ref={['message', 'memory', 'flowers', 'song'].includes(page) ? messageScene : undefined} className={`video-page ${leaving ? 'video-exit' : ''} video-${page} ${page === 'gifts' && giftsSeen ? 'gifts-seen' : ''}`}>
+      {page === 'cover' && <><h1 className="cover-script">Happy Monthsary &amp; Birthday, Mahal! ♡</h1><button className="cover-envelope" onClick={open} aria-label="Open envelope"><img className={opened ? "cover-image opening-image" : "cover-image"} src={asset("images/crimson-envelope.png")} alt="Crimson envelope with antique gold wax seal"/></button><p className="video-hint">tap the envelope for the surprise...</p></>}
+      {page === 'message' && <><div className="message-photos"><div className="video-polaroid message-photo-first"><img src={asset(birthday.messagePhotos[0])} alt="Our memory together"/></div><div className="video-polaroid message-photo-second"><img src={asset(birthday.messagePhotos[1])} alt="Another special moment together"/></div><div className="balloon-pair balloon-left" aria-hidden="true"><Heart fill="currentColor"/><Heart fill="currentColor"/></div><div className="balloon-pair balloon-right" aria-hidden="true"><Heart fill="currentColor"/><Heart fill="currentColor"/></div></div><article className="video-letter"><h1>Happy Birthday and Happy Monthsary, Mahal! ♡</h1>{birthday.letter.map((line,i)=><p key={i}>{line}</p>)}<p>Forever yours,<br/>{birthday.sender}</p></article><button className="video-next" onClick={finishGift}>{allOpened ? 'Next →' : 'Back to gifts →'}</button></>}
+      {page === 'gifts' && <><h1>Gifts for you</h1><div className="video-gifts" ref={giftGrid}>
         <button className="reveal-letter" onClick={()=>go('message')}><img className="gift-image" src={asset("images/envelope.png")} alt=""/><span>Message</span></button>
         <button className="reveal-teddy" onClick={()=>go('memory')}><img className="gift-image" src={asset("images/teddy-bear.png")} alt=""/><span>Memories</span></button>
         <button className="reveal-flowers" onClick={()=>go('flowers')}><img className="gift-image" src={asset("images/flowers.png")} alt=""/><span>Flowers</span></button>
+        <button className="reveal-cake" onClick={()=>go('cake')}><svg className="gift-image cake-gift-art" viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="giftCakePink" x2="0" y2="1"><stop stopColor="#ffe5d8"/><stop offset="1" stopColor="#eaa1ac"/></linearGradient></defs><ellipse cx="75" cy="126" rx="61" ry="9" fill="#e8c3aa"/><path d="M22 80 Q75 60 128 80 V116 Q75 137 22 116Z" fill="url(#giftCakePink)" stroke="#b96c76" strokeWidth="1.5"/><ellipse cx="75" cy="80" rx="53" ry="17" fill="#fff3dc"/><path d="M22 80 Q30 99 39 85 Q49 110 61 88 Q74 111 86 88 Q98 108 109 85 Q122 101 128 80" fill="#fff3dc" stroke="#d88c96" strokeWidth="1.5"/><path d="M25 109 Q75 129 125 109" fill="none" stroke="#c85570" strokeWidth="5" strokeDasharray="3 5" strokeLinecap="round"/><g fill="#b92743"><circle cx="39" cy="75" r="7"/><circle cx="110" cy="75" r="7"/><circle cx="75" cy="87" r="7"/></g><g stroke="#f6b7c5" strokeWidth="7" strokeLinecap="round"><path d="M49 72 V43"/><path d="M75 68 V34"/><path d="M101 72 V43"/></g><g stroke="#b84260" strokeWidth="2"><path d="M46 49l6 5m-6 3l6 5M72 40l6 5m-6 3l6 5M98 49l6 5m-6 3l6 5"/></g><g fill="#ffd483" stroke="#e99646"><path d="M49 36 Q38 29 49 17 Q60 29 49 36"/><path d="M75 27 Q64 20 75 8 Q86 20 75 27"/><path d="M101 36 Q90 29 101 17 Q112 29 101 36"/></g></svg><span>Birthday Cake</span></button>
       </div></>}
-      {page === 'memory' && <><h1>Memories made with you</h1><div className="memory-composition"><div className="filmstrip">{birthday.memories.map((_,i)=><div key={i}>{photo(i)}</div>)}</div><article className="white-letter"><p>Every photo holds a story, a moment filled with laughter, love, and memories that I will always cherish.</p>{birthday.memories.map((m,i)=><p key={i}>{m.caption}</p>)}<span className="corner-flower">✿</span></article></div><button className="video-next" onClick={()=>go('collage')}>More memories →</button></>}
-      {page === 'collage' && <><h1>Our little moments</h1><div className="video-collage">{Array.from({length:5},(_,i)=><div key={i} className="video-polaroid">{photo(i)}</div>)}<svg viewBox="0 0 300 350" aria-hidden="true"><path d="M70 35C250 10 240 160 85 130S20 290 240 300" fill="none" stroke="#f7cec1" strokeDasharray="4 5"/></svg></div><button className="video-next" onClick={()=>go('gifts')}>Back to gifts →</button></>}
-      {page === 'flowers' && <><h1>Flowers for you</h1><div className="gingham"><article className="white-letter"><p>I wish I could give you these flowers in person.</p><p>May your birthday be filled with beautiful moments, and may you always remember how much you are loved.</p><p>Happy Birthday, my love! ♡</p><span className="corner-flower">✿</span></article><div className="flower-sticker" aria-hidden="true">💐</div><span className="mini-record" aria-hidden="true"/></div><button className="video-next" onClick={()=>go('gifts')}>Back to gifts →</button></>}
-      {page === 'cake' && <><h1>Make a birthday wish</h1><Cake blown={blown}/><button className="video-next" onClick={advance}>{blown ? 'Continue →' : 'Blow out the candles ♡'}</button></>}
-      {page === 'final' && <><div className="final-cover">{photo(0)}<h1>HAPPY BIRTHDAY</h1><p>{birthday.name} ♡</p></div><button className="video-next" onClick={saveKeepsake}>Save a keepsake</button><button className="video-next" onClick={()=>{setOpened(false);setBlown(false);go('cover')}}>Replay surprise</button></>}
+      {page === 'memory' && <><h1>Memories Made With You</h1><div className="memory-composition"><div className="filmstrip">{Array.from({length:4},(_,i)=><div key={i}>{photo(i)}</div>)}</div><article className="white-letter">{birthday.memoryLetter.map((line,i)=><p key={i}>{line}</p>)}<img className="memory-floral memory-hibiscus" src={asset("images/red-hibiscus.png")} alt=""/><img className="memory-floral memory-lilies" src={asset("images/red-lilies.png")} alt=""/></article></div><div className="memory-gallery"><div className="video-collage"><div className="collage-backdrop">{photo(10)}</div><svg viewBox="0 0 300 350" aria-hidden="true"><path d="M70 35C250 10 240 160 85 130S20 290 240 300" fill="none" stroke="#f7cec1" strokeDasharray="3 5"/></svg>{Array.from({length:6},(_,i)=><div key={i} className="video-polaroid">{photo(i+4)}</div>)}</div></div><button className="video-next" onClick={finishGift}>{allOpened ? 'Next →' : 'Back to gifts →'}</button></>}
+      {page === 'flowers' && <><div className="flower-card"><article className="white-letter flower-card-paper">
+<p>Flowers for you, Mahal! ♡</p>
+<p>Virtual flowers muna for now, HAHAHA. Pero sana kahit simpleng surprise lang ito, mapasaya pa rin kita at mapangiti ngayong special day mo.</p>
+<p>If there's one thing I want you to always remember, it's that you deserve to receive beautiful things, not just on your birthday or our monthsary, but even on ordinary days.</p>
+<p>Thank you for being my pahinga, my favorite person, and someone I can always be myself with. Sobrang saya ko na ikaw ang kasama ko sa mga simpleng moments ng buhay ko.</p>
+<p>Sana kahit gaano pa karaming birthdays at monthsaries ang dumaan, hindi ako magsawang pasayahin ka, at hindi ka rin magsawang tumanggap ng flowers galing sa akin.</p>
+<p>These flowers may be virtual, but my love for you will always be real.</p>
+<p>Happy Birthday and Happy Monthsary, Mahal! ♡</p>
+</article><img className="flower-frame-art" src={asset("images/Oxblood gingham scrapbook frame.png")} alt=""/><img className="flower-stars" src={asset("images/Embossed burgundy velvet star cluster.png")} alt=""/><img className="flower-bouquet-art" src={asset("images/Vintage watercolor bouquet with twine bow.png")} alt=""/><button type="button" className="flower-vinyl-button" aria-label="Open your song" onClick={()=>go('song')}><img className="flower-vinyl-art" src={asset("images/vinyl-slow.gif")} alt=""/><svg className="vinyl-click-label" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="vinyl-label-curve" d="M 28,51 Q 60,12 92,51"/></defs><text><textPath href="#vinyl-label-curve" startOffset="50%" textAnchor="middle">Click Here</textPath></text></svg></button></div><button className="video-next" onClick={finishGift}>{allOpened ? 'Next →' : 'Back to gifts →'}</button></>}
+      {page === 'song' && <><h1>A Song for You</h1><div className="song-scrapbook"><div className="song-video"><iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(birthday.youtubeVideoId)}?rel=0&playsinline=1`} title="A song for you on YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/><a className="song-fallback" href={`https://www.youtube.com/watch?v=${encodeURIComponent(birthday.youtubeVideoId)}`} target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div><img className="song-decoration song-stars" src={asset("images/Embossed burgundy velvet star cluster.png")} alt=""/><img className="song-decoration song-lilies" src={asset("images/red-lilies.png")} alt=""/><div className="song-stamp song-stamp-one"><img src={asset("images/IMG_20261213_160839_432.jpg")} alt="A special memory together"/></div><div className="song-stamp song-stamp-two"><img src={asset("images/IMG_20261213_160929_089.jpg")} alt="Another special memory together"/></div></div><button className="video-next" onClick={finishGift}>{allOpened ? 'Next →' : 'Back to gifts →'}</button></>}
+      {page === 'cake' && <BirthdayWish onBack={finishGift} allOpened={allOpened}/>}
+      {page === 'final' && <RomanticEnding onReplay={()=>{setOpened(false);setOpenedGifts([]);setGiftsSeen(false);go('cover')}}/>}
     </section>
-    {page !== 'cover' && page !== 'gifts' && page !== 'final' && <p className="video-footer">tap anywhere to continue ♡</p>}
+    {page !== 'cover' && page !== 'gifts' && page !== 'message' && page !== 'memory' && page !== 'flowers' && page !== 'song' && page !== 'cake' && page !== 'final' && <p className="video-footer">tap anywhere to continue ♡</p>}
   </main>
 }
 
