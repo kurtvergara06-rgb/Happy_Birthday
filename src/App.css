@@ -314,3 +314,84 @@ h1 em { color: var(--rose); font-style: italic; font-weight: 400; }
 .scrapbook .text-button {color:#ffe0c9;}
 @media(max-height:700px){.gift-grid{gap:8px}.gift-tile{min-height:82px;padding:7px;gap:5px;font-size:20px}.gift-art{font-size:36px}.scrapbook .opening-message{gap:10px}.opening-envelope{margin:4px auto 12px;width:65%}.scrapbook .paper{font-size:18px}.flower-paper{padding-top:75px}.scrapbook .ending{padding-top:5px}.scrapbook .ending h1{font-size:39px}}
 @media(prefers-reduced-motion:reduce){.gift-tile,.opening-envelope,.bouquet span,.vinyl{animation:none!important}}
+
+
+/* Video-inspired recreation: flat red canvas, editorial typography, free-standing gifts. */
+.video-birthday{min-height:100vh;min-height:100dvh;position:relative;display:flex;flex-direction:column;align-items:center;background:#800807;color:#fff7ea;overflow:hidden;padding:max(25px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));}
+.video-page{width:min(100%,440px);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:24px;padding:34px 0;animation:video-enter .65s ease both;}
+.video-page.video-exit{animation:video-exit .26s ease both;pointer-events:none;}
+@keyframes video-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes video-exit{to{opacity:0;transform:translateY(-5px)}}
+.video-birthday h1{font:600 clamp(35px,9vw,48px)/1.12 var(--hand);color:#fff6e7;letter-spacing:0;text-shadow:none;}
+.video-birthday button{color:inherit;background:none;border:0;touch-action:manipulation;}
+.video-back,.video-sound{position:absolute;top:max(12px,env(safe-area-inset-top));z-index:2;display:grid;place-items:center;width:44px;height:44px;opacity:.8;}
+.video-back{left:10px}.video-sound{right:10px}
+.video-next{font:500 19px var(--hand);padding:10px 18px;min-height:44px;}
+.video-hint,.video-footer{font:italic 13px Georgia,serif;color:#f7c8c4;text-align:center;}
+.video-footer{padding:0 0 8px;}
+.video-cover{gap:26px;}
+.video-birthday .cover-script{font:italic 400 clamp(27px,8vw,43px)/1.25 Georgia,serif;}
+.cover-envelope{width:min(77%,270px);padding:18px 0;perspective:700px;}
+.cover-envelope .envelope{transform:none;filter:drop-shadow(0 9px 9px #45000066);}
+.cover-envelope .envelope-back{background:#a32628;border:1px solid #b74343;}
+.cover-envelope .envelope-front{background:linear-gradient(35deg,transparent 49%,#7b1418 50%,transparent 51%),linear-gradient(-35deg,transparent 49%,#7b1418 50%,transparent 51%),linear-gradient(120deg,#a3292b,#8c181b);border-color:#ab3132;}
+.cover-envelope .envelope-flap{background:linear-gradient(145deg,#b23939,#94191d);}
+.cover-envelope .wax{background:radial-gradient(circle,#e8d8b1,#b39564);border:2px solid #f4e6c9;color:#9a7b4c;}
+.video-message{gap:18px;justify-content:flex-start;}
+.message-photos{display:flex;align-items:center;justify-content:center;gap:38px;width:100%;margin:5px 0 10px;}
+.video-polaroid{display:block;background:#fff5e4;padding:6px 6px 14px;box-shadow:0 5px 12px #39000066;transform:rotate(-8deg);}
+.video-polaroid img,.filmstrip img{width:100%;height:100%;object-fit:cover;display:block;}
+.message-photos .video-polaroid{width:116px;height:137px;}
+.photo-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-height:45px;background:#d3a49a;color:#8a3335;font:25px Georgia;}
+.photo-empty small{font:10px system-ui;}
+.balloon-pair{display:flex;align-items:flex-start;gap:2px;color:#f5a0a5;}
+.balloon-pair svg{width:42px;height:42px;filter:drop-shadow(0 0 8px #ffb7bd55);}
+.balloon-pair svg+svg{margin-top:25px;width:32px;height:32px;}
+.video-letter{font:500 19px/1.55 var(--hand);max-width:390px;}
+.video-letter h1{font-size:29px;margin-bottom:12px;}
+.video-letter p+p{margin-top:15px;}
+.video-gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:12px;align-items:end;margin:25px 0;}
+.video-gifts button{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:15px;min-height:120px;padding:6px 0;font:italic 14px Georgia,serif;}
+.video-gifts button:active{transform:scale(.95);}
+.video-gifts svg{width:82px;height:82px;}
+.video-gifts .mini-envelope{width:min(100%,85px);margin:0 0 10px;transform:rotate(-12deg);}
+.video-gifts .mini-envelope svg{width:62%;height:62%;}
+.gift-bouquet{position:relative;color:#f6a0a4;display:block;font:36px/1 Georgia;height:78px;width:85px;letter-spacing:-12px;padding:4px 10px 0 0;text-shadow:1px 2px #a9474b;}
+.gift-bouquet i{font-style:normal;color:#ffc2c0;position:relative;top:-9px;}
+.gift-bouquet b{display:block;color:#789960;font:46px/ .75 Georgia;transform:rotate(85deg);text-shadow:none;letter-spacing:0;}
+.memory-composition{display:grid;grid-template-columns:75px 1fr;gap:15px;align-items:center;width:100%;}
+.filmstrip{display:flex;flex-direction:column;gap:5px;padding:8px 6px;background:repeating-linear-gradient(0deg,#faf0e4 0 4px,#301b1c 4px 9px);transform:rotate(-8deg);box-shadow:0 5px 10px #30000088;}
+.filmstrip>div{height:74px;border:3px solid #3a2323;}
+.white-letter{position:relative;background:#fffdf7;color:#4c3636;padding:20px 16px;font:14px/1.55 Georgia,serif;box-shadow:0 7px 14px #3e000077;}
+.white-letter p+p{margin-top:13px;}
+.corner-flower{position:absolute;right:-13px;top:-25px;font:52px Georgia;color:#a9222c;text-shadow:2px 2px #590b13;}
+.video-collage{position:relative;width:100%;aspect-ratio: .86;background:radial-gradient(ellipse,#bc585455,#48070755);border-radius:4px;}
+.video-collage .video-polaroid{position:absolute;width:34%;height:31%;z-index:1;animation:film-title .8s both;}
+.video-collage .video-polaroid:nth-child(1){top:2%;left:9%;rotate:-8deg;}
+.video-collage .video-polaroid:nth-child(2){top:9%;right:5%;rotate:13deg;animation-delay:.1s}
+.video-collage .video-polaroid:nth-child(3){top:37%;left:32%;rotate:14deg;animation-delay:.2s}
+.video-collage .video-polaroid:nth-child(4){bottom:2%;left:4%;rotate:-5deg;animation-delay:.3s}
+.video-collage .video-polaroid:nth-child(5){bottom:3%;right:2%;rotate:15deg;animation-delay:.4s}
+.video-collage>svg{position:absolute;inset:0;width:100%;height:100%;}
+.gingham{position:relative;width:100%;padding:28px 17px 42px;background:repeating-linear-gradient(90deg,#fff9ec88 0 10px,transparent 10px 20px),repeating-linear-gradient(0deg,#fff9ec88 0 10px,transparent 10px 20px),#9b3a3e;transform:rotate(-2deg);}
+.gingham .white-letter{padding:24px 16px;}
+.flower-sticker{position:absolute;bottom:-12px;left:-9px;font-size:57px;filter:drop-shadow(0 3px 4px #41000055);}
+.gingham .mini-record{position:absolute;bottom:-14px;right:-8px;width:72px;height:72px;}
+.video-cake .cake-stage{margin:12px 0;width:min(100%,330px);}
+.video-cake .cake-orbit{display:none;}
+.song-composition{display:grid;grid-template-columns:1.4fr .85fr;gap:14px;align-items:center;width:100%;}
+.song-player{background:#2b1517;padding:14px 9px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.song-player .vinyl{width:min(100%,150px);}
+.song-player button{font:500 19px var(--hand);min-height:44px;}
+.song-photos{display:flex;flex-direction:column;gap:5px;}
+.song-photos .video-polaroid{height:120px;border:2px dotted #b88e80;transform:rotate(10deg);}
+.song-photos .video-polaroid+div{transform:rotate(-6deg);}
+.final-cover{position:relative;width:100%;aspect-ratio:.8;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 8px;overflow:hidden;background:#570000;}
+.final-cover>img,.final-cover>.photo-empty{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:.65;}
+.final-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,#240000bb);}
+.final-cover h1,.final-cover p{position:relative;z-index:1;}
+.final-cover h1{font:400 clamp(24px,7vw,36px) Georgia,serif;}
+.final-cover p{font:26px var(--hand);}
+@media(min-width:750px){.video-page{width:min(100%,660px)}.video-gifts{max-width:440px}.video-collage{max-width:360px}.final-cover{max-width:360px}.memory-composition,.gingham,.song-composition{max-width:480px}}
+@media(max-height:660px){.video-page{gap:15px;padding:22px 0}.video-message{justify-content:flex-start}.video-letter{font-size:17px}.video-cover{gap:20px}.cover-envelope{width:65%}}
+@media(prefers-reduced-motion:reduce){.video-page,.video-collage .video-polaroid{animation:none!important}}
