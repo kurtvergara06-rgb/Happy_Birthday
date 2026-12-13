@@ -136,6 +136,9 @@ function QRView() {
 
 function Surprise() {
   const [scene, setScene] = useState(0)
+  const [transitioning, setTransitioning] = useState(false)
+  const transitionTimer = useRef<number | null>(null)
+  useEffect(() => () => { if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current) }, [])
   const [opened, setOpened] = useState(false)
   const [blown, setBlown] = useState(false)
   const [reason, setReason] = useState<number | null>(null)
@@ -168,7 +171,18 @@ function Surprise() {
     if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined)
     else void document.documentElement.requestFullscreen?.().catch(() => undefined)
   }
-  function go(next: number) { setScene(Math.min(scenes.length - 1, Math.max(0, next))); setReason(null) }
+  function go(next: number) {
+    const destination = Math.min(scenes.length - 1, Math.max(0, next))
+    if (transitionTimer.current !== null || destination === scene) return
+    setReason(null)
+    if (reducedMotion()) { setScene(destination); return }
+    setTransitioning(true)
+    transitionTimer.current = window.setTimeout(() => {
+      setScene(destination)
+      setTransitioning(false)
+      transitionTimer.current = null
+    }, 280)
+  }
   function start() {
     started.current = true
     if (document.fullscreenEnabled && !document.fullscreenElement) toggleFullscreen()
@@ -185,7 +199,7 @@ function Surprise() {
     const target = event.target
     // Interactive controls keep their own actions; never advance twice.
     if (!(target instanceof Element) || target.closest('button, a, dialog, .top-bar, input, textarea, select, [role="button"]')) return
-    if (reason !== null || scene === scenes.length - 1 || window.getSelection()?.toString()) return
+    if (transitioning || reason !== null || scene === scenes.length - 1 || window.getSelection()?.toString()) return
     if (scene === 0) { start(); return }
     if (scene === 1) {
       if (!opened) openEnvelope()
@@ -204,7 +218,7 @@ function Surprise() {
       <div className="progress" aria-label={`${scenes[scene]}, scene ${scene + 1} of ${scenes.length}`} role="status">{scenes.map((name, i) => <span key={name} className={i === scene ? 'current' : i < scene ? 'passed' : ''} />)}</div>
       <div className="controls"><button type="button" className="icon-button" aria-label={playing ? 'Mute music' : 'Play music'} aria-pressed={playing} onClick={() => void toggleMusic()}>{playing ? <Music2 size={18} /> : <VolumeX size={18} />}</button>{document.fullscreenEnabled && <button type="button" className="icon-button fullscreen" aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} onClick={toggleFullscreen}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}</button>}</div>
     </header>
-    <section key={scene} ref={sceneRef} className="scene" tabIndex={-1} aria-label={scenes[scene]}>
+    <section key={scene} ref={sceneRef} className={`scene ${transitioning ? "scene-exiting" : ""}`} tabIndex={-1} aria-label={scenes[scene]}>
       {scene === 0 && <div className="scene-content opening">
         <span className="small-caption">A birthday surprise, just for you</span>
         <div className="opening-message"><span className="little-star">✧</span><h1>Of all the people<br />in this universe,<br /><em>I’m glad I found you.</em></h1><Heart className="opening-heart" size={38} strokeWidth={1.1} /></div>
@@ -227,6 +241,20 @@ function Surprise() {
       {scene === 7 && <div className="scene-content finale"><span className="small-caption">In this little universe of ours</span><Constellation><h1>Happy Birthday,<br /><em>{birthday.name}!</em></h1><p>I love you beyond the stars.</p></Constellation><div className="scene-bottom"><PrimaryButton onClick={() => go(8)}>Keep this moment</PrimaryButton></div></div>}
       {scene === 8 && <div className="scene-content ending"><div className="end-heart"><Heart size={63} strokeWidth={1} /></div><h1>A little universe<br /><em>for you.</em></h1><p className="subtext">Today and always, you are my favorite person.</p><div className="end-actions"><button type="button" className="primary-button" onClick={saveKeepsake}>Save a keepsake <Download size={17} /></button><button type="button" className="secondary-button" onClick={() => go(4)}>Revisit our memories <Heart size={17} /></button><button type="button" className="secondary-button" onClick={() => go(6)}>Read my letter again <ArrowRight size={17} /></button><button type="button" className="text-button" onClick={replay}><RotateCcw size={13} /> Replay the surprise</button></div><p className="hint">Made with all my love ♡</p></div>}
     </section>
+    <style>{`
+      .scene.scene-exiting {
+        animation: birthday-scene-exit 280ms ease-in both !important;
+        pointer-events: none;
+      }
+      .scene.scene-exiting * { pointer-events: none !important; }
+      @keyframes birthday-scene-exit {
+        from { opacity: 1; transform: translateY(0); }
+        to { opacity: 0; transform: translateY(-6px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .scene.scene-exiting { animation: none !important; }
+      }
+    `}</style>
     <dialog ref={dialogRef} className="love-dialog" onCancel={event => { event.preventDefault(); closeReason() }} onClick={event => { if (event.target === event.currentTarget) closeReason() }}><button type="button" aria-label="Close love note" className="close-note" onClick={closeReason}><X size={20} /></button><Heart className="note-heart" fill="currentColor" size={30} /><h2>Just a little reminder…</h2><p>{reason !== null && birthday.reasons[reason]}</p><button type="button" className="primary-button" onClick={closeReason}>With love <Heart size={16} /></button></dialog>
   </main>
 }
