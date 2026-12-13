@@ -246,3 +246,71 @@ h1 em { color: var(--rose); font-style: italic; font-weight: 400; }
 @keyframes film-heart {0%,100%{opacity:.75}50%{opacity:1}}
 @keyframes film-paper {from{opacity:0;transform:translateY(18px) rotate(-5deg)}to{opacity:1;transform:translateY(0) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.scene,.scene-content > h1,.cake-title,.opening-message,.scene-bottom,.couture-cake .cake,.memory,.reason-card,.paper{animation:none!important}}
+
+
+/* Portrait scrapbook — burgundy, cream, gingham and hand-written stationery. */
+.scrapbook { --ivory:#fff2dc; --rose:#ffe1d2; --muted:#e8c2b7; background:#780e19; color:#fff2dc; min-height:100dvh; }
+.scrap-back { position:fixed;inset:0;z-index:-3;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,#a42632 0%,#810e19 50%,#48070e 100%); }
+.scrap-back::after {content:'';position:absolute;inset:0;opacity:.24;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.16' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");}
+.scrap-lace {position:fixed;inset:10px;z-index:-1;pointer-events:none;border:1px solid #f9dfbf45;border-radius:14px;outline:3px dotted #f8dfbd36;outline-offset:-7px;}
+.scrapbook .scene { width:min(100%,490px);padding-inline:clamp(24px,7vw,40px); }
+.scrapbook .top-bar { opacity:.75;max-width:490px; }
+.scrapbook .progress .current { background:#ffe3bd;box-shadow:none; }
+.scrapbook h1 { color:#fff1d9;font:600 clamp(40px,11vw,60px)/1.05 var(--hand);text-shadow:0 2px 4px #41071080; }
+.scrapbook h1 em {color:#ffdfc8;}
+.scrapbook .subtext,.scrapbook .hint {color:#ffdfcf;text-shadow:none;}
+.scrapbook .primary-button,.scrapbook .secondary-button { min-height:45px; background:#f8e4c9;color:#721420;border:1px solid #fff2d9;box-shadow:0 5px 15px #48060f66;font-size:20px;backdrop-filter:none; }
+.scrapbook .secondary-button { background:#8c1c28;color:#fff0da;border-color:#e6bb9e; }
+.scrapbook .opening .primary-button {background:transparent;color:#fff0da;border:1px solid #f0c8a6;box-shadow:none;}
+.scrap-kicker {font-size:9px;letter-spacing:.24em;color:#f9d0b4;text-align:center;}
+.ribbon-bow {font:52px/1 Georgia,serif;color:#f8d6bc;text-shadow:0 2px 3px #3b0c12;}
+.scrapbook .opening-message {gap:16px;width:100%;padding-top:8px;}
+.opening-envelope {width:min(77%,265px);margin:12px auto 20px;animation:film-paper 1.2s .2s both;}
+.scrap-caption {font:500 24px var(--hand);color:#ffe0c9;}
+.scrapbook .envelope {filter:drop-shadow(0 10px 8px #35060c99);}
+.scrapbook .envelope-back {background:linear-gradient(145deg,#e5c6a6,#b9987f);border-color:#fcead2;}
+.scrapbook .envelope-front {background:linear-gradient(34deg,transparent 49%,#b99a80 49.7%,#fff2d8 50.4%,transparent 51%),linear-gradient(-34deg,transparent 49%,#b99a80 49.7%,#fff2d8 50.4%,transparent 51%),linear-gradient(145deg,#fff1db,#d9bb9e);}
+.scrapbook .envelope-flap {background:linear-gradient(155deg,#fff6e5,#e6cbb1 60%,#c6a58b);}
+.scrapbook .wax {background:radial-gradient(circle at 35% 25%,#d94c55,#891b2c 65%,#4e0711);color:#e8a6a1;border:1px solid #e58f83;}
+.gift-scene {justify-content:center;padding-top:8px;gap:12px;}
+.gift-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:350px;margin:auto 0;padding:8px 0;}
+.gift-tile {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-height:100px;padding:10px 6px;color:#fff1d8;border:1px solid #f7dbb73d;border-radius:8px;background:linear-gradient(145deg,#ab394033,#39040c22);font:500 23px/1 var(--hand);transition:transform .22s,background .22s;animation:film-title .8s both;}
+.gift-tile:active {transform:scale(.96);background:#a42c37;}
+.gift-tile .mini-envelope {width:66px;max-height:48px;}
+.gift-art {font-size:45px;line-height:1.12;filter:drop-shadow(0 4px 4px #39060c80);}
+.gift-tile:nth-child(2){animation-delay:.08s}.gift-tile:nth-child(3){animation-delay:.16s}.gift-tile:nth-child(4){animation-delay:.24s}.gift-tile:nth-child(5){animation-delay:.32s}.gift-tile:nth-child(6){animation-delay:.4s}
+.mini-record,.vinyl {display:grid;place-items:center;border-radius:50%;background:repeating-radial-gradient(circle,#242020 0 2px,#333030 3px 4px,#171515 5px 6px);box-shadow:0 5px 10px #35060b80;}
+.mini-record {width:49px;height:49px;}
+.mini-record::after {content:'♡';display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#b8303b;color:#fbe6c9;font:12px Georgia;}
+.scrapbook .paper {background:repeating-linear-gradient(0deg,transparent 0 25px,#a2766520 26px 27px),linear-gradient(135deg,#fff5df,#ead8b9);color:#5a2930;border-radius:2px;font-family:var(--hand);box-shadow:0 0 0 7px #b74d4d,0 0 0 10px #f5d7b27d,0 12px 24px #39060b85;}
+.scrapbook .paper h2,.scrapbook .paper .signature {color:#8b2330;}
+.flower-paper {margin:auto 0;padding-top:80px;}
+.flower-paper::after {content:'';position:absolute;top:-13px;right:-11px;width:56px;height:18px;background:repeating-linear-gradient(45deg,#b63945 0 5px,#f1cdb0 5px 10px);transform:rotate(19deg);}
+.bouquet {position:absolute;left:50%;top:0;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);width:100%;height:75px;}
+.bouquet span {display:block;font-size:41px;margin-left:-13px;transform-origin:bottom center;animation:bloom .85s calc(var(--i) * .13s) both;}
+.bouquet span:first-child {margin-left:0;}
+@keyframes bloom {from{opacity:0;transform:translateY(12px) scale(.6)}to{opacity:1;transform:translateY(0) scale(1) rotate(calc((var(--i) - 2) * 12deg));}}
+.scrapbook .memory-list {padding-left:13px;}
+.scrapbook .memory-list::before {background:#efbfa0;}
+.scrapbook .polaroid {background:#fff1d9;color:#8d2a33;box-shadow:0 5px 10px #39060b88;}
+.scrapbook .memory-placeholder {background:repeating-linear-gradient(45deg,#a72d3840 0 9px,transparent 9px 18px),#dfb6a3;color:#84313c;}
+.scrapbook .memory-copy h2 {color:#ffe4cc;}
+.scrapbook .memory-copy p {color:#ffe0d0;text-shadow:none;}
+.scrapbook .cake-glow {background:radial-gradient(ellipse,#ffd4a333,transparent 70%);}
+.scrapbook .cake-orbit {display:none;}
+.record-card {display:flex;flex-direction:column;align-items:center;gap:15px;margin:auto 0;width:100%;padding:25px 14px;background:repeating-linear-gradient(90deg,#9f263b25 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,#9f263b25 0 12px,transparent 12px 24px),#f3dfbf;color:#792333;box-shadow:0 8px 18px #43081099;transform:rotate(-2deg);font:500 23px var(--hand);}
+.vinyl {width:min(65vw,190px);aspect-ratio:1;animation:record-spin 8s linear infinite paused;border:1px solid #ffffff22;}
+.vinyl.spinning {animation-play-state:running;}
+.vinyl span {display:grid;place-items:center;width:35%;aspect-ratio:1;border-radius:50%;background:#8d1827;color:#ffdfba;font:36px Georgia;border:3px solid #b5474d;}
+@keyframes record-spin {to{transform:rotate(360deg);}}
+.final-photos {display:flex;justify-content:center;align-items:center;width:100%;margin:7px 0 15px;}
+.final-photos .polaroid {width:31%;margin:0 -3px;padding:5px 5px 12px;transform:rotate(-8deg);}
+.final-photos .polaroid:nth-child(2){transform:rotate(5deg) translateY(-8px);z-index:1;}
+.final-photos .polaroid:nth-child(3){transform:rotate(10deg);}
+.scrapbook .ending {padding-top:20px;justify-content:center;}
+.scrapbook .ending .end-actions {gap:8px;}
+.scrapbook .love-dialog {background:#fff1d9;color:#71242d;border-color:#f0c6a9;box-shadow:0 12px 40px #35060c88;}
+.scrapbook .love-dialog::backdrop {background:#39060cc4;}
+.scrapbook .text-button {color:#ffe0c9;}
+@media(max-height:700px){.gift-grid{gap:8px}.gift-tile{min-height:82px;padding:7px;gap:5px;font-size:20px}.gift-art{font-size:36px}.scrapbook .opening-message{gap:10px}.opening-envelope{margin:4px auto 12px;width:65%}.scrapbook .paper{font-size:18px}.flower-paper{padding-top:75px}.scrapbook .ending{padding-top:5px}.scrapbook .ending h1{font-size:39px}}
+@media(prefers-reduced-motion:reduce){.gift-tile,.opening-envelope,.bouquet span,.vinyl{animation:none!important}}
