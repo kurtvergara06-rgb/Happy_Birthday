@@ -918,3 +918,31 @@ h1 em { color: var(--rose); font-style: italic; font-weight: 400; }
   .cinematic-ending .ending-title h2 {font-size:clamp(65px,7vw,108px);}
   .cinematic-ending .ending-intro,.cinematic-ending .ending-close p {font-size:clamp(23px,2.2vw,34px);}
 }
+
+
+/* Desktop-only editorial polish: generous gift sizing, anchored photos and framed finale. */
+@media (min-width:1000px) and (orientation:landscape) {
+  .video-birthday:has(.video-message) {overflow:clip;}
+  .video-birthday .video-page.video-message {width:min(100%,1240px);grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px 70px;}
+  .video-message .message-photos {top:clamp(55px,12vh,120px);align-self:start;height:clamp(300px,32vw,470px);max-width:none;margin-top:35px;}
+  .video-message .message-photos::before {content:'';position:absolute;inset:-18px -12px;border:1px solid #d4a36b45;border-radius:48% 48% 6px 6px;pointer-events:none;}
+  .video-message .message-photos::after {content:'♡';position:absolute;bottom:-38px;left:50%;transform:translateX(-50%);font:42px 'Great Vibes',cursive;color:#d9b28a;pointer-events:none;}
+  .video-birthday .video-message .video-letter {text-align:left;padding:34px 36px;border-left:1px solid #d9b28a45;}
+  .video-birthday .video-message .video-letter h1 {text-align:center;margin-bottom:32px;}
+  .video-message .video-letter p+p {margin-top:20px;}
+  .video-birthday .video-page.video-gifts {width:min(100%,1200px);max-width:none;gap:45px;}
+  .video-birthday .video-page.video-gifts > .video-gifts {width:100%;max-width:1120px;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(22px,3vw,55px);align-items:stretch;}
+  .video-birthday .video-page.video-gifts > .video-gifts > button {width:100%;max-width:none;min-height:260px;padding:18px 8px 24px;gap:12px;justify-content:center;border:1px solid #e6b99232;border-radius:110px 110px 18px 18px;background:radial-gradient(ellipse at 50% 42%,#a4473929,transparent 72%);}
+  .video-birthday .video-page.video-gifts > .video-gifts > button > .gift-image {width:100%;max-width:none;min-width:0;height:clamp(155px,14vw,215px);max-height:none;object-fit:contain;scale:1.35;transform-origin:center;}
+  .video-birthday .video-page.video-gifts > .video-gifts > button > span {font-size:clamp(18px,1.7vw,24px);white-space:nowrap;position:relative;}
+  .video-birthday .video-page.video-gifts > .video-gifts > button:hover {border-color:#e6b99288;background:radial-gradient(ellipse at 50% 42%,#b95a4540,transparent 80%);}
+  .cinematic-ending {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(35px,6vw,100px);padding:clamp(40px,5vw,80px);background:radial-gradient(ellipse at 22% 42%,#702034,#3b0814 52%,#23030b 100%);}
+  .cinematic-ending::before {content:'';position:absolute;inset:24px;border:1px solid #d6ad7755;outline:1px solid #d6ad7725;outline-offset:8px;pointer-events:none;z-index:3;}
+  .cinematic-ending .ending-photo {justify-self:center;width:auto;max-width:100%;height:auto;max-height:76dvh;object-fit:contain;padding:10px;background:#fff4df;box-shadow:0 20px 65px #10000488;rotate:-2deg;}
+  .cinematic-ending .ending-dedication {padding:30px 16px;gap:24px;}
+  .cinematic-ending .ending-dedication::before,.cinematic-ending .ending-dedication::after {content:'◇  ─────  ♡  ─────  ◇';color:#ddb780;font:18px Georgia,serif;letter-spacing:3px;}
+  .cinematic-ending .ending-title h1 {font-size:clamp(28px,3vw,50px);}
+  .cinematic-ending .ending-title h2 {font-size:clamp(62px,6.4vw,96px);}
+  .cinematic-ending .ending-close .video-next {display:inline-block;margin-top:20px;padding:10px 25px;border:1px solid #ddb78070;border-radius:30px;font-size:22px;}
+  .cinematic-ending .ending-dust {z-index:2;}
+}
