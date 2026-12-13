@@ -192,3 +192,24 @@ h1 em { color: var(--rose); font-style: italic; font-weight: 400; }
 .qr-card .text-button { color:#693849; }
 @media(max-height:720px){.paper{font-size:18px;line-height:1.15}.scene-2 .cake-stage{width:min(100%,290px)}.ending{padding-top:25px}.memory-list{gap:12px}.scene-7 .constellation{margin-top:2vh}}
 @media(prefers-reduced-motion:reduce){.scene-2 .starfield::before,.scene-2 .starfield::after{animation:none;opacity:.55}}
+
+
+/* Hand-illustrated patisserie cake and lightweight mobile animations. */
+.couture-cake { isolation:isolate; aspect-ratio:1.08; }
+.couture-cake .cake { width:100%; height:auto; aspect-ratio:360/280; margin:0; animation:cake-arrive 1.1s cubic-bezier(.2,.8,.2,1) both,cake-float 5s 1.1s ease-in-out infinite; filter:drop-shadow(0 12px 18px #16091d88); }
+.cake-art { display:block; width:100%; height:auto; overflow:visible; }
+.couture-cake .candles { width:43%; left:28.5%; bottom:62%; z-index:2; }
+.couture-cake .candle { width:clamp(5px,2vw,9px); height:calc(var(--candle-height) * .85); border-radius:2px; box-shadow:inset 2px 0 2px #fff9,2px 2px 4px #49243a77; }
+.couture-cake .flame { width:11px; height:21px; box-shadow:0 0 12px 5px #ffc47183,0 0 29px #ef8b73; }
+.couture-cake .cake-glow { background:radial-gradient(ellipse,#ffc58c45,#f68cad2e 35%,transparent 72%); animation:cake-halo 4s ease-in-out infinite; }
+.cake-orbit { position:absolute; inset:0; z-index:-1; pointer-events:none; }
+.cake-orbit i { position:absolute; left:50%; top:53%; color:#ffe2ac; font-size:clamp(10px,4vw,18px); font-style:normal; text-shadow:0 0 9px #ffb8cb; animation:cake-spark 4s var(--delay) infinite; }
+.candle-smoke { position:absolute; bottom:100%; left:50%; width:7px; height:7px; border-radius:50%; background:#e7d2ed99; opacity:0; filter:blur(3px); pointer-events:none; }
+.blown .candle-smoke { animation:cake-smoke 1.7s ease-out both; }
+.blown .cake-orbit i { color:#ffcade; }
+@keyframes cake-arrive { from { opacity:0; transform:translateY(25px) scale(.82); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes cake-float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)} }
+@keyframes cake-halo { 0%,100%{opacity:.65;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)} }
+@keyframes cake-spark { 0%,100%{transform:rotate(var(--angle)) translateX(clamp(85px,35vw,150px)) rotate(calc(-1 * var(--angle))) scale(.5);opacity:0}45%{opacity:.9}70%{transform:rotate(var(--angle)) translateX(clamp(105px,43vw,180px)) rotate(calc(-1 * var(--angle))) scale(1);opacity:.55} }
+@keyframes cake-smoke { 0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:.65}100%{opacity:0;transform:translate(10px,-48px) scale(3)} }
+@media(prefers-reduced-motion:reduce){.couture-cake .cake{animation:none}.cake-orbit{display:none}.candle-smoke{display:none}}
