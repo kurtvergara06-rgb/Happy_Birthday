@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
-import { ArrowLeft, Heart, Music2, VolumeX, Download } from 'lucide-react'
+import { ArrowLeft, Heart, Download } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import QRCode from 'qrcode'
 import { birthday } from './config'
-import { BirthdayMusic } from './audio'
 import './App.css'
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
@@ -121,19 +120,13 @@ function Surprise() {
   const [page, setPage] = useState('cover')
   const [leaving, setLeaving] = useState(false)
   const [opened, setOpened] = useState(false)
-  const [playing, setPlaying] = useState(false)
   const [blown, setBlown] = useState(false)
   const timer = useRef<number | null>(null)
-  const music = useRef<BirthdayMusic | null>(null)
-  const order = ['cover','message','gifts','memory','collage','flowers','cake','song','final']
-  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); music.current?.dispose() }, [])
-  async function toggleMusic() {
-    music.current ??= new BirthdayMusic()
-    if (playing) { music.current.pause(); setPlaying(false) }
-    else setPlaying(await music.current.play(birthday.music ? asset(birthday.music) : ''))
-  }
+  const order = ['cover','gifts','message','memory','collage','flowers','cake','final']
+  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current) }, [])
   function go(next: string) {
     if (timer.current !== null || next === page) return
+    if (next === 'cover') setOpened(false)
     if (reducedMotion()) { setPage(next); return }
     setLeaving(true)
     timer.current = window.setTimeout(() => { setPage(next); setLeaving(false); timer.current = null }, 260)
@@ -142,12 +135,12 @@ function Surprise() {
     if (opened) return
     setOpened(true)
     if (document.fullscreenEnabled && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined)
-    if (!playing) void toggleMusic()
     if (timer.current !== null) return
-    timer.current = window.setTimeout(() => { timer.current = null; go('message') }, reducedMotion() ? 0 : 950)
+    timer.current = window.setTimeout(() => { timer.current = null; go('gifts') }, reducedMotion() ? 0 : 850)
   }
   function advance() {
     if (page === 'cover') { open(); return }
+    if (page === 'gifts') return
     if (page === 'cake' && !blown) { setBlown(true); celebrate(); return }
     const next = order[order.indexOf(page)+1]
     if (next) go(next)
@@ -161,24 +154,22 @@ function Surprise() {
     return item?.photo ? <img src={asset(item.photo)} alt={item.title}/> : <span className="photo-empty">♡<small>Add photo {i+1}</small></span>
   }
   return <main className="video-birthday" onClick={tap}>
-    {page !== 'cover' && <button className="video-back" aria-label="Return to gifts" onClick={() => go(page === 'gifts' ? 'message' : 'gifts')}><ArrowLeft size={19}/></button>}
-    {page !== 'cover' && <button className="video-sound" aria-label={playing ? 'Mute music' : 'Play music'} onClick={() => void toggleMusic()}>{playing ? <Music2 size={19}/> : <VolumeX size={19}/>}</button>}
+    {page !== 'cover' && <button className="video-back" aria-label="Return to gifts" onClick={() => go(page === 'gifts' ? 'cover' : 'gifts')}><ArrowLeft size={19}/></button>}
     <section key={page} className={`video-page ${leaving ? 'video-exit' : ''} video-${page}`}>
       {page === 'cover' && <><h1 className="cover-script">Happy Birthday, Love!</h1><button className="cover-envelope" onClick={open} aria-label="Open envelope"><Envelope opened={opened}/></button><p className="video-hint">tap the envelope for the surprise...</p></>}
       {page === 'message' && <><div className="message-photos"><div className="video-polaroid">{photo(0)}</div><div className="balloon-pair" aria-hidden="true"><Heart fill="currentColor"/><Heart fill="currentColor"/></div></div><div className="video-letter"><h1>To my love,</h1>{birthday.letter.map((line,i)=><p key={i}>{line}</p>)}<p>Happy Birthday, {birthday.name}! ♡</p><p>Forever yours,<br/>{birthday.sender}</p></div><button className="video-next" onClick={()=>go('gifts')}>Gifts for you →</button></>}
       {page === 'gifts' && <><h1>Gifts for you</h1><div className="video-gifts">
-        <button onClick={()=>go('message')}><Envelope small/><span>Message</span></button>
-        <button onClick={()=>go('memory')}><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#d5a06f" stroke="#a46e46" strokeWidth="2"><circle cx="29" cy="22" r="13"/><circle cx="71" cy="22" r="13"/><ellipse cx="50" cy="69" rx="26" ry="28"/><ellipse cx="23" cy="62" rx="13" ry="17"/><ellipse cx="77" cy="62" rx="13" ry="17"/><ellipse cx="32" cy="88" rx="17" ry="11"/><ellipse cx="68" cy="88" rx="17" ry="11"/><circle cx="50" cy="35" r="30"/></g><ellipse cx="50" cy="46" rx="14" ry="10" fill="#f3d6ac"/><circle cx="39" cy="32" r="3" fill="#43271c"/><circle cx="61" cy="32" r="3" fill="#43271c"/><ellipse cx="50" cy="42" rx="5" ry="4" fill="#43271c"/><path d="M50 78C15 58 42 47 50 61C58 47 85 58 50 78" fill="#f4b2bb"/></svg><span>Memories</span></button>
-        <button onClick={()=>go('flowers')}><span className="gift-bouquet" aria-hidden="true">✿<i>✿</i>✿<b>❧</b></span><span>Flowers</span></button>
-      </div><button className="video-next" onClick={()=>go('cake')}>Birthday surprise →</button></>}
+        <button className="reveal-letter" onClick={()=>go('message')}><Envelope small/><span>Message</span></button>
+        <button className="reveal-teddy" onClick={()=>go('memory')}><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#d5a06f" stroke="#a46e46" strokeWidth="2"><circle cx="29" cy="22" r="13"/><circle cx="71" cy="22" r="13"/><ellipse cx="50" cy="69" rx="26" ry="28"/><ellipse cx="23" cy="62" rx="13" ry="17"/><ellipse cx="77" cy="62" rx="13" ry="17"/><ellipse cx="32" cy="88" rx="17" ry="11"/><ellipse cx="68" cy="88" rx="17" ry="11"/><circle cx="50" cy="35" r="30"/></g><ellipse cx="50" cy="46" rx="14" ry="10" fill="#f3d6ac"/><circle cx="39" cy="32" r="3" fill="#43271c"/><circle cx="61" cy="32" r="3" fill="#43271c"/><ellipse cx="50" cy="42" rx="5" ry="4" fill="#43271c"/><path d="M50 78C15 58 42 47 50 61C58 47 85 58 50 78" fill="#f4b2bb"/></svg><span>Memories</span></button>
+        <button className="reveal-flowers" onClick={()=>go('flowers')}><span className="gift-bouquet" aria-hidden="true">✿<i>✿</i>✿<b>❧</b></span><span>Flowers</span></button>
+      </div></>}
       {page === 'memory' && <><h1>Memories made with you</h1><div className="memory-composition"><div className="filmstrip">{birthday.memories.map((_,i)=><div key={i}>{photo(i)}</div>)}</div><article className="white-letter"><p>Every photo holds a story, a moment filled with laughter, love, and memories that I will always cherish.</p>{birthday.memories.map((m,i)=><p key={i}>{m.caption}</p>)}<span className="corner-flower">✿</span></article></div><button className="video-next" onClick={()=>go('collage')}>More memories →</button></>}
       {page === 'collage' && <><h1>Our little moments</h1><div className="video-collage">{Array.from({length:5},(_,i)=><div key={i} className="video-polaroid">{photo(i)}</div>)}<svg viewBox="0 0 300 350" aria-hidden="true"><path d="M70 35C250 10 240 160 85 130S20 290 240 300" fill="none" stroke="#f7cec1" strokeDasharray="4 5"/></svg></div><button className="video-next" onClick={()=>go('gifts')}>Back to gifts →</button></>}
       {page === 'flowers' && <><h1>Flowers for you</h1><div className="gingham"><article className="white-letter"><p>I wish I could give you these flowers in person.</p><p>May your birthday be filled with beautiful moments, and may you always remember how much you are loved.</p><p>Happy Birthday, my love! ♡</p><span className="corner-flower">✿</span></article><div className="flower-sticker" aria-hidden="true">💐</div><span className="mini-record" aria-hidden="true"/></div><button className="video-next" onClick={()=>go('gifts')}>Back to gifts →</button></>}
       {page === 'cake' && <><h1>Make a birthday wish</h1><Cake blown={blown}/><button className="video-next" onClick={advance}>{blown ? 'Continue →' : 'Blow out the candles ♡'}</button></>}
-      {page === 'song' && <><h1>Song for you</h1><div className="song-composition"><div className="song-player"><div className={`vinyl ${playing?'spinning':''}`}><span>♡</span></div><button onClick={()=>void toggleMusic()}>{playing?'Pause':'Play'} our melody</button></div><div className="song-photos"><div className="video-polaroid">{photo(0)}</div><div className="video-polaroid">{photo(1)}</div></div></div><button className="video-next" onClick={()=>go('final')}>One last thing →</button></>}
       {page === 'final' && <><div className="final-cover">{photo(0)}<h1>HAPPY BIRTHDAY</h1><p>{birthday.name} ♡</p></div><button className="video-next" onClick={saveKeepsake}>Save a keepsake</button><button className="video-next" onClick={()=>{setOpened(false);setBlown(false);go('cover')}}>Replay surprise</button></>}
     </section>
-    {page !== 'cover' && page !== 'final' && <p className="video-footer">tap anywhere to continue ♡</p>}
+    {page !== 'cover' && page !== 'gifts' && page !== 'final' && <p className="video-footer">tap anywhere to continue ♡</p>}
   </main>
 }
 
