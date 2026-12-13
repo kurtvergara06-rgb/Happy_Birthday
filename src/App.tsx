@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode, MouseEvent } from 'react'
-import { ArrowLeft, ArrowRight, Check, Download, Heart, Maximize, Minimize, Music2, VolumeX, RotateCcw, Sparkles, X } from 'lucide-react'
+import type { CSSProperties, MouseEvent } from 'react'
+import { ArrowLeft, Heart, Music2, VolumeX, Download } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import QRCode from 'qrcode'
 import { birthday } from './config'
 import { BirthdayMusic } from './audio'
 import './App.css'
 
-const scenes = ['Welcome', 'Gifts', 'Celebration', 'Flowers', 'Memories', 'Reasons', 'Love letter', 'Song for you', 'Keepsake']
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const starStyle = (i: number): CSSProperties => ({
@@ -84,10 +83,6 @@ function celebrate() {
   void confetti({ particleCount: 45, angle: 120, spread: 65, origin: { x: 1, y: 0.7 }, colors, disableForReducedMotion: true })
 }
 
-function PrimaryButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  return <button type="button" className="primary-button" onClick={onClick}>{children}<ArrowRight size={17} aria-hidden="true" /></button>
-}
-
 function saveKeepsake() {
   const canvas = document.createElement('canvas')
   canvas.width = 1080; canvas.height = 1440
@@ -123,127 +118,67 @@ function QRView() {
 }
 
 function Surprise() {
-  const [scene, setScene] = useState(0)
-  const [transitioning, setTransitioning] = useState(false)
-  const transitionTimer = useRef<number | null>(null)
-  useEffect(() => () => { if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current) }, [])
-  const [blown, setBlown] = useState(false)
-  const [reason, setReason] = useState<number | null>(null)
-  const [read, setRead] = useState<number[]>([])
+  const [page, setPage] = useState('cover')
+  const [leaving, setLeaving] = useState(false)
+  const [opened, setOpened] = useState(false)
   const [playing, setPlaying] = useState(false)
-  const [fullscreen, setFullscreen] = useState(false)
+  const [blown, setBlown] = useState(false)
+  const timer = useRef<number | null>(null)
   const music = useRef<BirthdayMusic | null>(null)
-  const sceneRef = useRef<HTMLElement>(null)
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const lastReason = useRef<HTMLButtonElement | null>(null)
-  const started = useRef(false)
-
-  useEffect(() => {
-    const onFull = () => setFullscreen(Boolean(document.fullscreenElement))
-    document.addEventListener('fullscreenchange', onFull)
-    return () => { document.removeEventListener('fullscreenchange', onFull); music.current?.dispose(); music.current = null }
-  }, [])
-  useEffect(() => { if (started.current) sceneRef.current?.focus({ preventScroll: true }) }, [scene])
-  useEffect(() => {
-    if (reason !== null && dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal()
-    if (reason === null && dialogRef.current?.open) dialogRef.current.close()
-  }, [reason])
-
+  const order = ['cover','message','gifts','memory','collage','flowers','cake','song','final']
+  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); music.current?.dispose() }, [])
   async function toggleMusic() {
     music.current ??= new BirthdayMusic()
     if (playing) { music.current.pause(); setPlaying(false) }
     else setPlaying(await music.current.play(birthday.music ? asset(birthday.music) : ''))
   }
-  function toggleFullscreen() {
-    if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined)
-    else void document.documentElement.requestFullscreen?.().catch(() => undefined)
+  function go(next: string) {
+    if (timer.current !== null || next === page) return
+    if (reducedMotion()) { setPage(next); return }
+    setLeaving(true)
+    timer.current = window.setTimeout(() => { setPage(next); setLeaving(false); timer.current = null }, 260)
   }
-  function go(next: number) {
-    const destination = Math.min(scenes.length - 1, Math.max(0, next))
-    if (transitionTimer.current !== null || destination === scene) return
-    setReason(null)
-    if (reducedMotion()) { setScene(destination); return }
-    setTransitioning(true)
-    transitionTimer.current = window.setTimeout(() => {
-      setScene(destination)
-      setTransitioning(false)
-      transitionTimer.current = null
-    }, 280)
-  }
-  function start() {
-    started.current = true
-    if (document.fullscreenEnabled && !document.fullscreenElement) toggleFullscreen()
+  function open() {
+    if (opened) return
+    setOpened(true)
+    if (document.fullscreenEnabled && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined)
     if (!playing) void toggleMusic()
-    go(1)
+    if (timer.current !== null) return
+    timer.current = window.setTimeout(() => { timer.current = null; go('message') }, reducedMotion() ? 0 : 950)
   }
-  function blowCandles() { if (!blown) { setBlown(true); celebrate() } }
-  function openReason(i: number, button: HTMLButtonElement) { lastReason.current = button; setRead(previous => previous.includes(i) ? previous : [...previous, i]); setReason(i) }
-  function closeReason() { setReason(null); requestAnimationFrame(() => lastReason.current?.focus()) }
-  function replay() { setBlown(false); setRead([]); go(0) }
-
-  function tapAnywhere(event: MouseEvent<HTMLElement>) {
-    const target = event.target
-    // Interactive controls keep their own actions; never advance twice.
-    if (!(target instanceof Element) || target.closest('button, a, dialog, .top-bar, input, textarea, select, [role="button"]')) return
-    if (transitioning || reason !== null || scene === scenes.length - 1 || window.getSelection()?.toString()) return
-    if (scene === 0) { start(); return }
-    if (scene === 1) { go(2); return }
-    if (scene === 2 && !blown) { blowCandles(); return }
-    if (scene === 6) { go(7); celebrate(); return }
-    go(scene + 1)
+  function advance() {
+    if (page === 'cover') { open(); return }
+    if (page === 'cake' && !blown) { setBlown(true); celebrate(); return }
+    const next = order[order.indexOf(page)+1]
+    if (next) go(next)
   }
-
-  return <main className={`universe scrapbook scene-${scene}`} onClick={tapAnywhere}>
-    <div className="scrap-back" aria-hidden="true" /><div className="scrap-lace" aria-hidden="true" />
-    <header className="top-bar">
-      {scene > 0 ? <button className="icon-button" type="button" aria-label="Previous scene" onClick={() => go(scene - 1)}><ArrowLeft size={19} /></button> : <span className="brand-heart"><Heart size={21} strokeWidth={1.2} /></span>}
-      <div className="progress" aria-label={`${scenes[scene]}, scene ${scene + 1} of ${scenes.length}`} role="status">{scenes.map((name, i) => <span key={name} className={i === scene ? 'current' : i < scene ? 'passed' : ''} />)}</div>
-      <div className="controls"><button type="button" className="icon-button" aria-label={playing ? 'Mute music' : 'Play music'} aria-pressed={playing} onClick={() => void toggleMusic()}>{playing ? <Music2 size={18} /> : <VolumeX size={18} />}</button>{document.fullscreenEnabled && <button type="button" className="icon-button fullscreen" aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} onClick={toggleFullscreen}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}</button>}</div>
-    </header>
-    <section key={scene} ref={sceneRef} className={`scene ${transitioning ? "scene-exiting" : ""}`} tabIndex={-1} aria-label={scenes[scene]}>
-      {scene === 0 && <div className="scene-content opening">
-        <span className="small-caption">A birthday surprise, just for you</span>
-        <div className="opening-message"><span className="scrap-kicker">A LITTLE GIFT FROM ME TO YOU</span><span className="ribbon-bow" aria-hidden="true">୨ৎ</span><h1>Happy birthday,<br /><em>{birthday.name}.</em></h1><div className="opening-envelope"><Envelope /></div><p className="scrap-caption">Made with love, just for you.</p></div>
-        <div className="scene-bottom"><PrimaryButton onClick={start}>Tap anywhere to continue</PrimaryButton><p className="hint">Best enjoyed with sound on ♡</p></div>
-      </div>}
-      {scene === 1 && <div className="scene-content gift-scene">
-        <span className="scrap-kicker">UNWRAP A LITTLE HAPPINESS</span><h1>Gifts for you ♡</h1><p className="subtext">Pick a gift, or tap anywhere to explore.</p>
-        <div className="gift-grid">
-          <button className="gift-tile" onClick={() => go(6)}><Envelope small /><span>Message</span></button>
-          <button className="gift-tile" onClick={() => go(4)}><span className="gift-art" aria-hidden="true">🧸</span><span>Memories</span></button>
-          <button className="gift-tile" onClick={() => go(3)}><span className="gift-art" aria-hidden="true">💐</span><span>Flowers</span></button>
-          <button className="gift-tile" onClick={() => go(2)}><span className="gift-art" aria-hidden="true">🎂</span><span>Birthday cake</span></button>
-          <button className="gift-tile" onClick={() => go(5)}><span className="gift-art" aria-hidden="true">💌</span><span>Little reasons</span></button>
-          <button className="gift-tile" onClick={() => go(7)}><span className="mini-record" aria-hidden="true" /><span>Song for you</span></button>
-        </div><div className="scene-bottom"><PrimaryButton onClick={() => go(2)}>Start the surprise</PrimaryButton></div>
-      </div>}
-      {scene === 2 && <div className="scene-content cake-scene">
-        <div className="cake-title"><span className="small-caption">Your special day</span><h1>Happy Birthday,<br /><em>{birthday.name}!</em></h1><p className="subtext">Close your eyes and make a wish.</p></div>
-        <Cake blown={blown} />
-        <div className="scene-bottom">{blown ? <PrimaryButton onClick={() => go(3)}>Your wish is on its way</PrimaryButton> : <button type="button" className="primary-button" onClick={blowCandles}>Blow out the candles <Sparkles size={17} /></button>}<p className="hint" role="status">{blown ? 'May your wish come true ♡' : 'Tap to blow them out.'}</p></div>
-      </div>}
-      {scene === 3 && <div className="scene-content flower-scene"><h1>Flowers for you</h1><article className="paper flower-paper"><div className="bouquet" aria-hidden="true">{['🌷','🌸','🌹','🌷','🌸'].map((flower,i)=><span key={i} style={{'--i':i} as CSSProperties}>{flower}</span>)}</div><h2>To my favorite person,</h2><p>If I could, I would bring you flowers every day. May your birthday bloom with happiness, and may you always know how loved you are.</p><p>With all my love ♡</p></article><div className="scene-bottom"><PrimaryButton onClick={() => go(4)}>Our little memories</PrimaryButton></div></div>}
-      {scene === 4 && <div className="scene-content memories-scene"><h1>Our <em>little moments.</em></h1><p className="subtext">The things that make our story ours.</p><div className="memory-list">{birthday.memories.map((memory, i) => <article className="memory" key={memory.title}><span className="timeline-dot"><Heart size={12} fill="currentColor" /></span><div className={`polaroid photo-${i}`}>{memory.photo ? <img src={asset(memory.photo)} alt={memory.title} /> : <div className="memory-placeholder" aria-hidden="true"><span>✧</span><Heart strokeWidth={1.25} size={25} /></div>}<span>♡</span></div><div className="memory-copy"><h2>{memory.title}</h2>{memory.date && <p className="memory-date">{memory.date}</p>}<p>{memory.caption}</p></div></article>)}</div><div className="scene-bottom"><PrimaryButton onClick={() => go(5)}>There’s more</PrimaryButton></div></div>}
-      {scene === 5 && <div className="scene-content reasons-scene"><h1>Reasons why<br /><em>I love you.</em></h1><p className="subtext">Open each little envelope.</p><div className="reason-grid">{birthday.reasons.map((_, i) => <button type="button" key={i} className={`reason-card ${read.includes(i) ? 'is-read' : ''}`} aria-label={`Read love note ${i + 1}${read.includes(i) ? ', already read' : ''}`} onClick={event => openReason(i, event.currentTarget)}><Envelope small opened={read.includes(i)} /><span>{read.includes(i) ? <Check size={13} /> : `♡ ${i + 1}`}</span></button>)}</div><p className="hint" aria-live="polite">{read.length} of {birthday.reasons.length} notes opened</p><div className="scene-bottom"><PrimaryButton onClick={() => go(6)}>One last letter</PrimaryButton></div></div>}
-      {scene === 6 && <div className="scene-content letter-scene"><h1>A letter <em>for you.</em></h1><article className="paper"><span className="paper-flourish">❦</span><h2>My love,</h2>{birthday.letter.map((line, i) => <p key={i}>{line}</p>)}<p className="signature">Forever yours,<br />{birthday.sender} ♡</p></article><div className="scene-bottom"><PrimaryButton onClick={() => { go(7); celebrate() }}>One final surprise</PrimaryButton></div></div>}
-      {scene === 7 && <div className="scene-content song-scene"><h1>A song for you</h1><article className="record-card"><div className={`vinyl ${playing ? 'spinning' : ''}`} aria-hidden="true"><span>♡</span></div><p>Every melody reminds me of you.</p><button type="button" className="primary-button" onClick={() => void toggleMusic()}>{playing ? 'Pause music' : 'Play our melody'} <Music2 size={17}/></button></article><div className="scene-bottom"><PrimaryButton onClick={() => go(8)}>One last surprise</PrimaryButton></div></div>}
-      {scene === 8 && <div className="scene-content ending"><div className="end-heart"><Heart size={63} strokeWidth={1} /></div><h1>Happy birthday,<br /><em>{birthday.name}!</em></h1><div className="final-photos">{birthday.memories.map((m,i)=><div className="polaroid" key={i}>{m.photo ? <img src={asset(m.photo)} alt={m.title}/> : <div className="memory-placeholder">♡</div>}</div>)}</div><p className="subtext">Today and always, you are my favorite person.</p><div className="end-actions"><button type="button" className="primary-button" onClick={saveKeepsake}>Save a keepsake <Download size={17} /></button><button type="button" className="secondary-button" onClick={() => go(4)}>Revisit our memories <Heart size={17} /></button><button type="button" className="secondary-button" onClick={() => go(6)}>Read my letter again <ArrowRight size={17} /></button><button type="button" className="text-button" onClick={replay}><RotateCcw size={13} /> Replay the surprise</button></div><p className="hint">Made with all my love ♡</p></div>}
+  function tap(event: MouseEvent<HTMLElement>) {
+    if (!(event.target instanceof Element) || event.target.closest('button,a,input,textarea,video') || leaving || window.getSelection()?.toString()) return
+    advance()
+  }
+  function photo(i: number) {
+    const item = birthday.memories[i % birthday.memories.length]
+    return item?.photo ? <img src={asset(item.photo)} alt={item.title}/> : <span className="photo-empty">♡<small>Add photo {i+1}</small></span>
+  }
+  return <main className="video-birthday" onClick={tap}>
+    {page !== 'cover' && <button className="video-back" aria-label="Return to gifts" onClick={() => go(page === 'gifts' ? 'message' : 'gifts')}><ArrowLeft size={19}/></button>}
+    {page !== 'cover' && <button className="video-sound" aria-label={playing ? 'Mute music' : 'Play music'} onClick={() => void toggleMusic()}>{playing ? <Music2 size={19}/> : <VolumeX size={19}/>}</button>}
+    <section key={page} className={`video-page ${leaving ? 'video-exit' : ''} video-${page}`}>
+      {page === 'cover' && <><h1 className="cover-script">Happy Birthday, Love!</h1><button className="cover-envelope" onClick={open} aria-label="Open envelope"><Envelope opened={opened}/></button><p className="video-hint">tap the envelope for the surprise...</p></>}
+      {page === 'message' && <><div className="message-photos"><div className="video-polaroid">{photo(0)}</div><div className="balloon-pair" aria-hidden="true"><Heart fill="currentColor"/><Heart fill="currentColor"/></div></div><div className="video-letter"><h1>To my love,</h1>{birthday.letter.map((line,i)=><p key={i}>{line}</p>)}<p>Happy Birthday, {birthday.name}! ♡</p><p>Forever yours,<br/>{birthday.sender}</p></div><button className="video-next" onClick={()=>go('gifts')}>Gifts for you →</button></>}
+      {page === 'gifts' && <><h1>Gifts for you</h1><div className="video-gifts">
+        <button onClick={()=>go('message')}><Envelope small/><span>Message</span></button>
+        <button onClick={()=>go('memory')}><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#d5a06f" stroke="#a46e46" strokeWidth="2"><circle cx="29" cy="22" r="13"/><circle cx="71" cy="22" r="13"/><ellipse cx="50" cy="69" rx="26" ry="28"/><ellipse cx="23" cy="62" rx="13" ry="17"/><ellipse cx="77" cy="62" rx="13" ry="17"/><ellipse cx="32" cy="88" rx="17" ry="11"/><ellipse cx="68" cy="88" rx="17" ry="11"/><circle cx="50" cy="35" r="30"/></g><ellipse cx="50" cy="46" rx="14" ry="10" fill="#f3d6ac"/><circle cx="39" cy="32" r="3" fill="#43271c"/><circle cx="61" cy="32" r="3" fill="#43271c"/><ellipse cx="50" cy="42" rx="5" ry="4" fill="#43271c"/><path d="M50 78C15 58 42 47 50 61C58 47 85 58 50 78" fill="#f4b2bb"/></svg><span>Memories</span></button>
+        <button onClick={()=>go('flowers')}><span className="gift-bouquet" aria-hidden="true">✿<i>✿</i>✿<b>❧</b></span><span>Flowers</span></button>
+      </div><button className="video-next" onClick={()=>go('cake')}>Birthday surprise →</button></>}
+      {page === 'memory' && <><h1>Memories made with you</h1><div className="memory-composition"><div className="filmstrip">{birthday.memories.map((_,i)=><div key={i}>{photo(i)}</div>)}</div><article className="white-letter"><p>Every photo holds a story, a moment filled with laughter, love, and memories that I will always cherish.</p>{birthday.memories.map((m,i)=><p key={i}>{m.caption}</p>)}<span className="corner-flower">✿</span></article></div><button className="video-next" onClick={()=>go('collage')}>More memories →</button></>}
+      {page === 'collage' && <><h1>Our little moments</h1><div className="video-collage">{Array.from({length:5},(_,i)=><div key={i} className="video-polaroid">{photo(i)}</div>)}<svg viewBox="0 0 300 350" aria-hidden="true"><path d="M70 35C250 10 240 160 85 130S20 290 240 300" fill="none" stroke="#f7cec1" strokeDasharray="4 5"/></svg></div><button className="video-next" onClick={()=>go('gifts')}>Back to gifts →</button></>}
+      {page === 'flowers' && <><h1>Flowers for you</h1><div className="gingham"><article className="white-letter"><p>I wish I could give you these flowers in person.</p><p>May your birthday be filled with beautiful moments, and may you always remember how much you are loved.</p><p>Happy Birthday, my love! ♡</p><span className="corner-flower">✿</span></article><div className="flower-sticker" aria-hidden="true">💐</div><span className="mini-record" aria-hidden="true"/></div><button className="video-next" onClick={()=>go('gifts')}>Back to gifts →</button></>}
+      {page === 'cake' && <><h1>Make a birthday wish</h1><Cake blown={blown}/><button className="video-next" onClick={advance}>{blown ? 'Continue →' : 'Blow out the candles ♡'}</button></>}
+      {page === 'song' && <><h1>Song for you</h1><div className="song-composition"><div className="song-player"><div className={`vinyl ${playing?'spinning':''}`}><span>♡</span></div><button onClick={()=>void toggleMusic()}>{playing?'Pause':'Play'} our melody</button></div><div className="song-photos"><div className="video-polaroid">{photo(0)}</div><div className="video-polaroid">{photo(1)}</div></div></div><button className="video-next" onClick={()=>go('final')}>One last thing →</button></>}
+      {page === 'final' && <><div className="final-cover">{photo(0)}<h1>HAPPY BIRTHDAY</h1><p>{birthday.name} ♡</p></div><button className="video-next" onClick={saveKeepsake}>Save a keepsake</button><button className="video-next" onClick={()=>{setOpened(false);setBlown(false);go('cover')}}>Replay surprise</button></>}
     </section>
-    <style>{`
-      .scene.scene-exiting {
-        animation: birthday-scene-exit 280ms ease-in both !important;
-        pointer-events: none;
-      }
-      .scene.scene-exiting * { pointer-events: none !important; }
-      @keyframes birthday-scene-exit {
-        from { opacity: 1; transform: translateY(0); }
-        to { opacity: 0; transform: translateY(-6px); }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .scene.scene-exiting { animation: none !important; }
-      }
-    `}</style>
-    <dialog ref={dialogRef} className="love-dialog" onCancel={event => { event.preventDefault(); closeReason() }} onClick={event => { if (event.target === event.currentTarget) closeReason() }}><button type="button" aria-label="Close love note" className="close-note" onClick={closeReason}><X size={20} /></button><Heart className="note-heart" fill="currentColor" size={30} /><h2>Just a little reminder…</h2><p>{reason !== null && birthday.reasons[reason]}</p><button type="button" className="primary-button" onClick={closeReason}>With love <Heart size={16} /></button></dialog>
+    {page !== 'cover' && page !== 'final' && <p className="video-footer">tap anywhere to continue ♡</p>}
   </main>
 }
 
