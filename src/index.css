@@ -1,1 +1,11 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
+
+:root { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #fff5f4; background: #10112c; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body, #root { min-width: 280px; min-height: 100%; margin: 0; }
+body { margin: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid #ffe4f3; outline-offset: 5px; }
+button:disabled { cursor: default; }
+::selection { color: #20172f; background: #fbcfe4; }
