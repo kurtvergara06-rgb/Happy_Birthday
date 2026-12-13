@@ -409,3 +409,15 @@ h1 em { color: var(--rose); font-style: italic; font-weight: 400; }
 .video-gifts .reveal-letter .wax { background:radial-gradient(circle,#d08a88,#8d4049); color:#f3bcb4; }
 @keyframes gift-reveal { from{opacity:0;transform:translateY(9px);visibility:hidden} 1%{visibility:visible} to{opacity:1;transform:translateY(0);visibility:visible} }
 @media(prefers-reduced-motion:reduce){.video-gifts button{animation:none!important;opacity:1;visibility:visible}}
+
+/* Keep scene names from colliding with gift grid selectors. */
+.video-page.video-gifts {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;margin:0;width:min(100%,440px);}
+.video-page.video-gifts > .video-gifts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,18px);width:100%;margin:0;align-items:end;}
+.video-page.video-gifts h1 {white-space:nowrap;text-align:center;}
+.video-page.video-gifts > .video-gifts button {width:100%;min-width:0;min-height:145px;gap:10px;justify-content:flex-end;}
+.gift-image {display:block;width:100%;height:clamp(80px,28vw,145px);object-fit:contain;}
+.video-page.video-gifts > .video-gifts button span {font-size:clamp(12px,3.6vw,17px);white-space:nowrap;}
+.cover-envelope {width:min(90%,340px);padding:0;}
+.cover-image {width:100%;height:auto;display:block;object-fit:contain;transition:transform .8s ease,opacity .8s ease;}
+.cover-image.opening-image {transform:scale(1.045);opacity:0;}
+@media(prefers-reduced-motion:reduce){.cover-image{transition:none}}
