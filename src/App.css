@@ -395,3 +395,17 @@ h1 em { color: var(--rose); font-style: italic; font-weight: 400; }
 @media(min-width:750px){.video-page{width:min(100%,660px)}.video-gifts{max-width:440px}.video-collage{max-width:360px}.final-cover{max-width:360px}.memory-composition,.gingham,.song-composition{max-width:480px}}
 @media(max-height:660px){.video-page{gap:15px;padding:22px 0}.video-message{justify-content:flex-start}.video-letter{font-size:17px}.video-cover{gap:20px}.cover-envelope{width:65%}}
 @media(prefers-reduced-motion:reduce){.video-page,.video-collage .video-polaroid{animation:none!important}}
+
+
+/* Reference-inspired three-gift reveal: center teddy first, then left letter, then right flowers. */
+.video-gifts { gap:clamp(8px,3vw,18px); margin:32px 0 20px; }
+.video-gifts button { opacity:0; animation:gift-reveal .72s cubic-bezier(.22,.61,.36,1) both; }
+.video-gifts .reveal-teddy { animation-delay:.25s; }
+.video-gifts .reveal-letter { animation-delay:1.05s; }
+.video-gifts .reveal-flowers { animation-delay:1.85s; }
+.video-gifts .reveal-letter .envelope-back { background:#d2c3b3; border-color:#e9ded1; }
+.video-gifts .reveal-letter .envelope-front { background:linear-gradient(35deg,transparent 49%,#b6a795 50%,transparent 51%),linear-gradient(-35deg,transparent 49%,#b6a795 50%,transparent 51%),linear-gradient(135deg,#fff2de,#d9cabb); border-color:#e7dac9; }
+.video-gifts .reveal-letter .envelope-flap { background:linear-gradient(145deg,#fff6e5,#cabaa8); }
+.video-gifts .reveal-letter .wax { background:radial-gradient(circle,#d08a88,#8d4049); color:#f3bcb4; }
+@keyframes gift-reveal { from{opacity:0;transform:translateY(9px);visibility:hidden} 1%{visibility:visible} to{opacity:1;transform:translateY(0);visibility:visible} }
+@media(prefers-reduced-motion:reduce){.video-gifts button{animation:none!important;opacity:1;visibility:visible}}
