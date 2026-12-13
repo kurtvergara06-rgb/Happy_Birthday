@@ -7,7 +7,7 @@ import { birthday } from './config'
 import { BirthdayMusic } from './audio'
 import './App.css'
 
-const scenes = ['Welcome', 'Invitation', 'Celebration', 'Wish', 'Memories', 'Reasons', 'Love letter', 'Final surprise', 'Keepsake']
+const scenes = ['Welcome', 'Gifts', 'Celebration', 'Flowers', 'Memories', 'Reasons', 'Love letter', 'Song for you', 'Keepsake']
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const starStyle = (i: number): CSSProperties => ({
@@ -23,18 +23,6 @@ function Starfield() {
     {Array.from({ length: 70 }, (_, i) => <i key={i} style={starStyle(i)} />)}
     <span className="shooting-star" /><span className="shooting-star second" />
     <div className="petals">{Array.from({ length: 12 }, (_, i) => <b key={i} style={{ ...starStyle(i), '--drift': `${i % 2 ? 40 : -35}px` } as CSSProperties} />)}</div>
-  </div>
-}
-
-function Constellation({ children }: { children: ReactNode }) {
-  return <div className="constellation">
-    <div className="heart-outline" aria-hidden="true">{Array.from({ length: 86 }, (_, i) => {
-      const t = i / 86 * Math.PI * 2
-      const x = 16 * Math.sin(t) ** 3
-      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)
-      return <i key={i} style={{ left: `${50 + x * 2.68}%`, top: `${44 - y * 2.84}%`, '--delay': `${-i * 0.05}s`, '--size': `${i % 9 === 0 ? 4 : 2}px` } as CSSProperties} />
-    })}</div>
-    <div className="heart-message">{children}</div>
   </div>
 }
 
@@ -139,7 +127,6 @@ function Surprise() {
   const [transitioning, setTransitioning] = useState(false)
   const transitionTimer = useRef<number | null>(null)
   useEffect(() => () => { if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current) }, [])
-  const [opened, setOpened] = useState(false)
   const [blown, setBlown] = useState(false)
   const [reason, setReason] = useState<number | null>(null)
   const [read, setRead] = useState<number[]>([])
@@ -189,11 +176,10 @@ function Surprise() {
     if (!playing) void toggleMusic()
     go(1)
   }
-  function openEnvelope() { setOpened(true) }
   function blowCandles() { if (!blown) { setBlown(true); celebrate() } }
   function openReason(i: number, button: HTMLButtonElement) { lastReason.current = button; setRead(previous => previous.includes(i) ? previous : [...previous, i]); setReason(i) }
   function closeReason() { setReason(null); requestAnimationFrame(() => lastReason.current?.focus()) }
-  function replay() { setOpened(false); setBlown(false); setRead([]); go(0) }
+  function replay() { setBlown(false); setRead([]); go(0) }
 
   function tapAnywhere(event: MouseEvent<HTMLElement>) {
     const target = event.target
@@ -201,18 +187,14 @@ function Surprise() {
     if (!(target instanceof Element) || target.closest('button, a, dialog, .top-bar, input, textarea, select, [role="button"]')) return
     if (transitioning || reason !== null || scene === scenes.length - 1 || window.getSelection()?.toString()) return
     if (scene === 0) { start(); return }
-    if (scene === 1) {
-      if (!opened) openEnvelope()
-      else { go(2); celebrate() }
-      return
-    }
+    if (scene === 1) { go(2); return }
     if (scene === 2 && !blown) { blowCandles(); return }
     if (scene === 6) { go(7); celebrate(); return }
     go(scene + 1)
   }
 
-  return <main className={`universe scene-${scene}`} onClick={tapAnywhere}>
-    <div className="landscape" aria-hidden="true" /><div className="vignette" aria-hidden="true" /><Starfield />
+  return <main className={`universe scrapbook scene-${scene}`} onClick={tapAnywhere}>
+    <div className="scrap-back" aria-hidden="true" /><div className="scrap-lace" aria-hidden="true" />
     <header className="top-bar">
       {scene > 0 ? <button className="icon-button" type="button" aria-label="Previous scene" onClick={() => go(scene - 1)}><ArrowLeft size={19} /></button> : <span className="brand-heart"><Heart size={21} strokeWidth={1.2} /></span>}
       <div className="progress" aria-label={`${scenes[scene]}, scene ${scene + 1} of ${scenes.length}`} role="status">{scenes.map((name, i) => <span key={name} className={i === scene ? 'current' : i < scene ? 'passed' : ''} />)}</div>
@@ -221,25 +203,31 @@ function Surprise() {
     <section key={scene} ref={sceneRef} className={`scene ${transitioning ? "scene-exiting" : ""}`} tabIndex={-1} aria-label={scenes[scene]}>
       {scene === 0 && <div className="scene-content opening">
         <span className="small-caption">A birthday surprise, just for you</span>
-        <div className="opening-message"><span className="little-star">✧</span><h1>Of all the people<br />in this universe,<br /><em>I’m glad I found you.</em></h1><Heart className="opening-heart" size={38} strokeWidth={1.1} /></div>
+        <div className="opening-message"><span className="scrap-kicker">A LITTLE GIFT FROM ME TO YOU</span><span className="ribbon-bow" aria-hidden="true">୨ৎ</span><h1>Happy birthday,<br /><em>{birthday.name}.</em></h1><div className="opening-envelope"><Envelope /></div><p className="scrap-caption">Made with love, just for you.</p></div>
         <div className="scene-bottom"><PrimaryButton onClick={start}>Tap anywhere to continue</PrimaryButton><p className="hint">Best enjoyed with sound on ♡</p></div>
       </div>}
-      {scene === 1 && <div className="scene-content envelope-scene">
-        <h1>I have something<br /><em>special for you.</em></h1><p className="subtext">A little gift from my heart to yours.</p>
-        <button type="button" className="envelope-button" aria-label={opened ? 'Envelope opened' : 'Open your birthday envelope'} onClick={openEnvelope}><Envelope opened={opened} /></button>
-        <div className="scene-bottom">{opened ? <PrimaryButton onClick={() => { go(2); celebrate() }}>See your surprise</PrimaryButton> : <button type="button" className="primary-button" onClick={openEnvelope}>Tap to open <Heart size={17} /></button>}<p className="hint">{opened ? 'Made with love, always.' : 'There’s a little magic inside.'}</p></div>
+      {scene === 1 && <div className="scene-content gift-scene">
+        <span className="scrap-kicker">UNWRAP A LITTLE HAPPINESS</span><h1>Gifts for you ♡</h1><p className="subtext">Pick a gift, or tap anywhere to explore.</p>
+        <div className="gift-grid">
+          <button className="gift-tile" onClick={() => go(6)}><Envelope small /><span>Message</span></button>
+          <button className="gift-tile" onClick={() => go(4)}><span className="gift-art" aria-hidden="true">🧸</span><span>Memories</span></button>
+          <button className="gift-tile" onClick={() => go(3)}><span className="gift-art" aria-hidden="true">💐</span><span>Flowers</span></button>
+          <button className="gift-tile" onClick={() => go(2)}><span className="gift-art" aria-hidden="true">🎂</span><span>Birthday cake</span></button>
+          <button className="gift-tile" onClick={() => go(5)}><span className="gift-art" aria-hidden="true">💌</span><span>Little reasons</span></button>
+          <button className="gift-tile" onClick={() => go(7)}><span className="mini-record" aria-hidden="true" /><span>Song for you</span></button>
+        </div><div className="scene-bottom"><PrimaryButton onClick={() => go(2)}>Start the surprise</PrimaryButton></div>
       </div>}
       {scene === 2 && <div className="scene-content cake-scene">
         <div className="cake-title"><span className="small-caption">Your special day</span><h1>Happy Birthday,<br /><em>{birthday.name}!</em></h1><p className="subtext">Close your eyes and make a wish.</p></div>
         <Cake blown={blown} />
         <div className="scene-bottom">{blown ? <PrimaryButton onClick={() => go(3)}>Your wish is on its way</PrimaryButton> : <button type="button" className="primary-button" onClick={blowCandles}>Blow out the candles <Sparkles size={17} /></button>}<p className="hint" role="status">{blown ? 'May your wish come true ♡' : 'Tap to blow them out.'}</p></div>
       </div>}
-      {scene === 3 && <div className="scene-content wish-scene"><Constellation><h1>May all your<br />wishes come true,<br /><em>not just today,<br />but always.</em></h1><Heart size={25} strokeWidth={1.2} /></Constellation><div className="scene-bottom"><PrimaryButton onClick={() => go(4)}>A few little memories</PrimaryButton></div></div>}
+      {scene === 3 && <div className="scene-content flower-scene"><h1>Flowers for you</h1><article className="paper flower-paper"><div className="bouquet" aria-hidden="true">{['🌷','🌸','🌹','🌷','🌸'].map((flower,i)=><span key={i} style={{'--i':i} as CSSProperties}>{flower}</span>)}</div><h2>To my favorite person,</h2><p>If I could, I would bring you flowers every day. May your birthday bloom with happiness, and may you always know how loved you are.</p><p>With all my love ♡</p></article><div className="scene-bottom"><PrimaryButton onClick={() => go(4)}>Our little memories</PrimaryButton></div></div>}
       {scene === 4 && <div className="scene-content memories-scene"><h1>Our <em>little moments.</em></h1><p className="subtext">The things that make our story ours.</p><div className="memory-list">{birthday.memories.map((memory, i) => <article className="memory" key={memory.title}><span className="timeline-dot"><Heart size={12} fill="currentColor" /></span><div className={`polaroid photo-${i}`}>{memory.photo ? <img src={asset(memory.photo)} alt={memory.title} /> : <div className="memory-placeholder" aria-hidden="true"><span>✧</span><Heart strokeWidth={1.25} size={25} /></div>}<span>♡</span></div><div className="memory-copy"><h2>{memory.title}</h2>{memory.date && <p className="memory-date">{memory.date}</p>}<p>{memory.caption}</p></div></article>)}</div><div className="scene-bottom"><PrimaryButton onClick={() => go(5)}>There’s more</PrimaryButton></div></div>}
       {scene === 5 && <div className="scene-content reasons-scene"><h1>Reasons why<br /><em>I love you.</em></h1><p className="subtext">Open each little envelope.</p><div className="reason-grid">{birthday.reasons.map((_, i) => <button type="button" key={i} className={`reason-card ${read.includes(i) ? 'is-read' : ''}`} aria-label={`Read love note ${i + 1}${read.includes(i) ? ', already read' : ''}`} onClick={event => openReason(i, event.currentTarget)}><Envelope small opened={read.includes(i)} /><span>{read.includes(i) ? <Check size={13} /> : `♡ ${i + 1}`}</span></button>)}</div><p className="hint" aria-live="polite">{read.length} of {birthday.reasons.length} notes opened</p><div className="scene-bottom"><PrimaryButton onClick={() => go(6)}>One last letter</PrimaryButton></div></div>}
       {scene === 6 && <div className="scene-content letter-scene"><h1>A letter <em>for you.</em></h1><article className="paper"><span className="paper-flourish">❦</span><h2>My love,</h2>{birthday.letter.map((line, i) => <p key={i}>{line}</p>)}<p className="signature">Forever yours,<br />{birthday.sender} ♡</p></article><div className="scene-bottom"><PrimaryButton onClick={() => { go(7); celebrate() }}>One final surprise</PrimaryButton></div></div>}
-      {scene === 7 && <div className="scene-content finale"><span className="small-caption">In this little universe of ours</span><Constellation><h1>Happy Birthday,<br /><em>{birthday.name}!</em></h1><p>I love you beyond the stars.</p></Constellation><div className="scene-bottom"><PrimaryButton onClick={() => go(8)}>Keep this moment</PrimaryButton></div></div>}
-      {scene === 8 && <div className="scene-content ending"><div className="end-heart"><Heart size={63} strokeWidth={1} /></div><h1>A little universe<br /><em>for you.</em></h1><p className="subtext">Today and always, you are my favorite person.</p><div className="end-actions"><button type="button" className="primary-button" onClick={saveKeepsake}>Save a keepsake <Download size={17} /></button><button type="button" className="secondary-button" onClick={() => go(4)}>Revisit our memories <Heart size={17} /></button><button type="button" className="secondary-button" onClick={() => go(6)}>Read my letter again <ArrowRight size={17} /></button><button type="button" className="text-button" onClick={replay}><RotateCcw size={13} /> Replay the surprise</button></div><p className="hint">Made with all my love ♡</p></div>}
+      {scene === 7 && <div className="scene-content song-scene"><h1>A song for you</h1><article className="record-card"><div className={`vinyl ${playing ? 'spinning' : ''}`} aria-hidden="true"><span>♡</span></div><p>Every melody reminds me of you.</p><button type="button" className="primary-button" onClick={() => void toggleMusic()}>{playing ? 'Pause music' : 'Play our melody'} <Music2 size={17}/></button></article><div className="scene-bottom"><PrimaryButton onClick={() => go(8)}>One last surprise</PrimaryButton></div></div>}
+      {scene === 8 && <div className="scene-content ending"><div className="end-heart"><Heart size={63} strokeWidth={1} /></div><h1>Happy birthday,<br /><em>{birthday.name}!</em></h1><div className="final-photos">{birthday.memories.map((m,i)=><div className="polaroid" key={i}>{m.photo ? <img src={asset(m.photo)} alt={m.title}/> : <div className="memory-placeholder">♡</div>}</div>)}</div><p className="subtext">Today and always, you are my favorite person.</p><div className="end-actions"><button type="button" className="primary-button" onClick={saveKeepsake}>Save a keepsake <Download size={17} /></button><button type="button" className="secondary-button" onClick={() => go(4)}>Revisit our memories <Heart size={17} /></button><button type="button" className="secondary-button" onClick={() => go(6)}>Read my letter again <ArrowRight size={17} /></button><button type="button" className="text-button" onClick={replay}><RotateCcw size={13} /> Replay the surprise</button></div><p className="hint">Made with all my love ♡</p></div>}
     </section>
     <style>{`
       .scene.scene-exiting {
