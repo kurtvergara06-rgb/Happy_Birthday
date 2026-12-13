@@ -24,15 +24,6 @@ function Starfield() {
   </div>
 }
 
-function Envelope({ opened = false, small = false }: { opened?: boolean; small?: boolean }) {
-  return <span aria-hidden="true" className={`envelope ${opened ? 'is-open' : ''} ${small ? 'mini-envelope' : ''}`}>
-    <span className="envelope-back" /><span className="envelope-letter"><Heart fill="currentColor" /><i /><i /></span>
-    <span className="envelope-front" /><span className="envelope-flap" />
-    <span className="wax"><Heart fill="currentColor" strokeWidth={1.4} /></span>
-    {opened && <span className="envelope-sparkle">✧</span>}
-  </span>
-}
-
 function Cake({ blown }: { blown: boolean }) {
   return <div className={`cake-stage couture-cake ${blown ? 'blown' : ''}`} aria-label={blown ? 'Birthday cake with candles extinguished' : 'Strawberry rose birthday cake with five lit candles'} role="img">
     <div className="cake-glow" />
@@ -156,12 +147,12 @@ function Surprise() {
   return <main className="video-birthday" onClick={tap}>
     {page !== 'cover' && <button className="video-back" aria-label="Return to gifts" onClick={() => go(page === 'gifts' ? 'cover' : 'gifts')}><ArrowLeft size={19}/></button>}
     <section key={page} className={`video-page ${leaving ? 'video-exit' : ''} video-${page}`}>
-      {page === 'cover' && <><h1 className="cover-script">Happy Birthday, Love!</h1><button className="cover-envelope" onClick={open} aria-label="Open envelope"><Envelope opened={opened}/></button><p className="video-hint">tap the envelope for the surprise...</p></>}
+      {page === 'cover' && <><h1 className="cover-script">Happy Birthday, Love!</h1><button className="cover-envelope" onClick={open} aria-label="Open envelope"><img className={opened ? "cover-image opening-image" : "cover-image"} src={asset("images/crimson-envelope.webp")} alt="Crimson envelope with antique gold wax seal"/></button><p className="video-hint">tap the envelope for the surprise...</p></>}
       {page === 'message' && <><div className="message-photos"><div className="video-polaroid">{photo(0)}</div><div className="balloon-pair" aria-hidden="true"><Heart fill="currentColor"/><Heart fill="currentColor"/></div></div><div className="video-letter"><h1>To my love,</h1>{birthday.letter.map((line,i)=><p key={i}>{line}</p>)}<p>Happy Birthday, {birthday.name}! ♡</p><p>Forever yours,<br/>{birthday.sender}</p></div><button className="video-next" onClick={()=>go('gifts')}>Gifts for you →</button></>}
       {page === 'gifts' && <><h1>Gifts for you</h1><div className="video-gifts">
-        <button className="reveal-letter" onClick={()=>go('message')}><Envelope small/><span>Message</span></button>
-        <button className="reveal-teddy" onClick={()=>go('memory')}><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#d5a06f" stroke="#a46e46" strokeWidth="2"><circle cx="29" cy="22" r="13"/><circle cx="71" cy="22" r="13"/><ellipse cx="50" cy="69" rx="26" ry="28"/><ellipse cx="23" cy="62" rx="13" ry="17"/><ellipse cx="77" cy="62" rx="13" ry="17"/><ellipse cx="32" cy="88" rx="17" ry="11"/><ellipse cx="68" cy="88" rx="17" ry="11"/><circle cx="50" cy="35" r="30"/></g><ellipse cx="50" cy="46" rx="14" ry="10" fill="#f3d6ac"/><circle cx="39" cy="32" r="3" fill="#43271c"/><circle cx="61" cy="32" r="3" fill="#43271c"/><ellipse cx="50" cy="42" rx="5" ry="4" fill="#43271c"/><path d="M50 78C15 58 42 47 50 61C58 47 85 58 50 78" fill="#f4b2bb"/></svg><span>Memories</span></button>
-        <button className="reveal-flowers" onClick={()=>go('flowers')}><span className="gift-bouquet" aria-hidden="true">✿<i>✿</i>✿<b>❧</b></span><span>Flowers</span></button>
+        <button className="reveal-letter" onClick={()=>go('message')}><img className="gift-image" src={asset("images/envelope.webp")} alt=""/><span>Message</span></button>
+        <button className="reveal-teddy" onClick={()=>go('memory')}><img className="gift-image" src={asset("images/teddy-bear.webp")} alt=""/><span>Memories</span></button>
+        <button className="reveal-flowers" onClick={()=>go('flowers')}><img className="gift-image" src={asset("images/flowers.webp")} alt=""/><span>Flowers</span></button>
       </div></>}
       {page === 'memory' && <><h1>Memories made with you</h1><div className="memory-composition"><div className="filmstrip">{birthday.memories.map((_,i)=><div key={i}>{photo(i)}</div>)}</div><article className="white-letter"><p>Every photo holds a story, a moment filled with laughter, love, and memories that I will always cherish.</p>{birthday.memories.map((m,i)=><p key={i}>{m.caption}</p>)}<span className="corner-flower">✿</span></article></div><button className="video-next" onClick={()=>go('collage')}>More memories →</button></>}
       {page === 'collage' && <><h1>Our little moments</h1><div className="video-collage">{Array.from({length:5},(_,i)=><div key={i} className="video-polaroid">{photo(i)}</div>)}<svg viewBox="0 0 300 350" aria-hidden="true"><path d="M70 35C250 10 240 160 85 130S20 290 240 300" fill="none" stroke="#f7cec1" strokeDasharray="4 5"/></svg></div><button className="video-next" onClick={()=>go('gifts')}>Back to gifts →</button></>}
