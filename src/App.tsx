@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, ReactNode, MouseEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, Download, Heart, Maximize, Minimize, Music2, VolumeX, RotateCcw, Sparkles, X } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import QRCode from 'qrcode'
@@ -152,7 +152,23 @@ function Surprise() {
   function closeReason() { setReason(null); requestAnimationFrame(() => lastReason.current?.focus()) }
   function replay() { setOpened(false); setBlown(false); setRead([]); go(0) }
 
-  return <main className={`universe scene-${scene}`}>
+  function tapAnywhere(event: MouseEvent<HTMLElement>) {
+    const target = event.target
+    // Interactive controls keep their own actions; never advance twice.
+    if (!(target instanceof Element) || target.closest('button, a, dialog, .top-bar, input, textarea, select, [role="button"]')) return
+    if (reason !== null || scene === scenes.length - 1 || window.getSelection()?.toString()) return
+    if (scene === 0) { start(); return }
+    if (scene === 1) {
+      if (!opened) openEnvelope()
+      else { go(2); celebrate() }
+      return
+    }
+    if (scene === 2 && !blown) { blowCandles(); return }
+    if (scene === 6) { go(7); celebrate(); return }
+    go(scene + 1)
+  }
+
+  return <main className={`universe scene-${scene}`} onClick={tapAnywhere}>
     <div className="landscape" aria-hidden="true" /><div className="vignette" aria-hidden="true" /><Starfield />
     <header className="top-bar">
       {scene > 0 ? <button className="icon-button" type="button" aria-label="Previous scene" onClick={() => go(scene - 1)}><ArrowLeft size={19} /></button> : <span className="brand-heart"><Heart size={21} strokeWidth={1.2} /></span>}
@@ -163,7 +179,7 @@ function Surprise() {
       {scene === 0 && <div className="scene-content opening">
         <span className="small-caption">A birthday surprise, just for you</span>
         <div className="opening-message"><span className="little-star">✧</span><h1>Of all the people<br />in this universe,<br /><em>I’m glad I found you.</em></h1><Heart className="opening-heart" size={38} strokeWidth={1.1} /></div>
-        <div className="scene-bottom"><PrimaryButton onClick={start}>Open your surprise</PrimaryButton><p className="hint">Best enjoyed with sound on ♡</p></div>
+        <div className="scene-bottom"><PrimaryButton onClick={start}>Tap anywhere to continue</PrimaryButton><p className="hint">Best enjoyed with sound on ♡</p></div>
       </div>}
       {scene === 1 && <div className="scene-content envelope-scene">
         <h1>I have something<br /><em>special for you.</em></h1><p className="subtext">A little gift from my heart to yours.</p>
