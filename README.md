@@ -1,32 +1,23 @@
 # A Little Universe for You ♡
 
-An original, mobile-first birthday surprise. React + TypeScript + Vite; static hosting, no backend or paid API.
+> A little piece of the universe, made just for you.
 
-## Local development
+A personal birthday and monthsary surprise created for someone very special. This project is a digital keepsake filled with our favorite memories, heartfelt messages, music, and little surprises — all brought together in a romantic and interactive experience.
 
-```powershell
-npm install
-npm run dev -- --host 0.0.0.0
-```
+## What's Inside
 
-Open the Local URL on your computer, or the displayed Network URL on a phone connected to the same Wi-Fi. This is a development server; stop with Ctrl+C.
+- A personalized birthday invitation
+- Heartfelt letters and shared memories
+- Virtual flowers and a special song
+- An interactive birthday cake and candle-blowing experience
+- A cinematic ending dedicated to the person I love
 
-```powershell
-npm run lint
-npm run build
-npm run preview
-```
+## Built With
 
-## Personalization
+React, TypeScript, Vite, and CSS.
 
-Edit `src/config.ts` to change the recipient's name, your name, memory titles/dates/captions, the six love notes and the final letter. The initial content is generic; no relationship dates or photos have been assumed.
+Designed for both mobile and desktop, with custom artwork, animations, and a vintage burgundy theme.
 
-Place optional photos in `public/images/` and set each `photo` value to e.g. `images/our-photo.webp`. Empty photos display decorative art. If you have rights to an instrumental recording, place it in `public/music/` and set `music` to e.g. `music/our-song.mp3`. Otherwise, the app plays a simple original synthesized melody. Playback starts only after interaction; the music toggle is always available.
+---
 
-Open the invitation, tap to blow out the candles, read the love notes and save the PNG keepsake at the end. The opening gesture requests fullscreen when the browser supports it. iOS browsers and in-app QR browsers may keep their browser bars; fullscreen is not guaranteed.
-
-## Deployment and QR
-
-Link this repository to a static host. Use `npm run build` as the build command and `dist` as the output directory. The app does not require an API server or database. After deployment, open the public site and append `?qr` to its URL (or `&qr` if it already has query parameters). The QR page lets you download a QR PNG that points to the surprise, excluding the QR parameter. Do not print a code made from localhost or a private network address.
-
-No indexing is requested, but this is not access control. Anyone with a public URL may view the deployed surprise. Keep personal photos and messages out of public source control and public builds unless you are comfortable sharing them. The QR code is simply a link, not a password.
+Made with love, for my favorite person. ♡
