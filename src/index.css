@@ -9,3 +9,7 @@ button { font: inherit; cursor: pointer; }
 button:focus-visible, a:focus-visible { outline: 2px solid #ffe4f3; outline-offset: 5px; }
 button:disabled { cursor: default; }
 ::selection { color: #20172f; background: #fbcfe4; }
+
+/* Keep scrolling functional without visible native scrollbar tracks or thumbs. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
