@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti'
 import QRCode from 'qrcode'
 import { birthday } from './config'
 import './App.css'
+import BouquetAssembly from './BouquetAssembly'
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -230,6 +231,7 @@ function Surprise() {
   const [page, setPage] = useState('cover')
   const [leaving, setLeaving] = useState(false)
   const [opened, setOpened] = useState(false)
+  const [flowerLetterVisible, setFlowerLetterVisible] = useState(false)
   const [giftsSeen, setGiftsSeen] = useState(false)
   const [openedGifts, setOpenedGifts] = useState<string[]>([])
   const allOpened = ['message', 'memory', 'flowers', 'cake'].every(gift => openedGifts.includes(gift))
@@ -252,7 +254,7 @@ function Surprise() {
   }, [page, musicMuted])
   const messageScene = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (!['message', 'memory', 'flowers', 'song'].includes(page) || !messageScene.current) return
+    if (!['message', 'memory', 'flowers', 'song'].includes(page) || !messageScene.current || (page === 'flowers' && !flowerLetterVisible)) return
     const selectors = page === 'song' ? 'h1, .song-video, .song-stamp, .song-decoration, .video-next' : page === 'flowers' ? 'h1, .flower-card-paper, .flower-frame-art, .flower-stars, .flower-bouquet-art, .flower-vinyl-button, .video-next' : page === 'memory' ? 'h1, .filmstrip, .white-letter' : '.message-photos, .video-letter h1, .video-letter p, .video-next'
     const elements = messageScene.current.querySelectorAll<HTMLElement>(selectors)
     const animations = Array.from(elements, (element, index) => element.animate(
@@ -260,7 +262,7 @@ function Surprise() {
       { duration: 1500, delay: 300 + index * (page === 'message' ? 650 : 500), easing: 'ease-in-out', fill: 'both' }
     ))
     return () => animations.forEach(animation => animation.cancel())
-  }, [page])
+  }, [page, flowerLetterVisible])
 
   useEffect(() => {
     if (page !== 'memory' || !messageScene.current) return
@@ -316,6 +318,7 @@ function Surprise() {
       if (['message', 'memory', 'flowers', 'cake'].includes(next)) setOpenedGifts(previous => previous.includes(next) ? previous : [...previous, next])
     }
     if (next === 'cover') setOpened(false)
+    if (next === 'flowers') setFlowerLetterVisible(false)
     if (reducedMotion()) { setPage(next); return }
     setLeaving(true)
     timer.current = window.setTimeout(() => { setPage(next); setLeaving(false); timer.current = null }, 260)
@@ -345,7 +348,7 @@ function Surprise() {
   return <main className="video-birthday" onClick={tap}>
     <audio ref={backgroundAudio} src={asset(birthday.music)} preload="auto" loop muted={musicMuted} onPlay={()=>setMusicPlaying(true)} onPause={()=>setMusicPlaying(false)} onError={()=>setMusicPlaying(false)}/>
     {page !== 'song' && <button type="button" className="romance-music-toggle" aria-label={musicPlaying ? 'Pause background music' : 'Play background music'} onClick={()=>{if(musicPlaying){setMusicMuted(true);backgroundAudio.current?.pause()}else{setMusicMuted(false);const audio=backgroundAudio.current;if(audio){audio.muted=false;audio.volume=.15;void audio.play().catch(()=>{})}}}}>{musicPlaying ? '♫' : '♪'}</button>}
-    <section key={page} ref={['message', 'memory', 'flowers', 'song'].includes(page) ? messageScene : undefined} className={`video-page ${leaving ? 'video-exit' : ''} video-${page} ${page === 'gifts' && giftsSeen ? 'gifts-seen' : ''}`}>
+    <section key={page} ref={['message', 'memory', 'flowers', 'song'].includes(page) ? messageScene : undefined} className={`video-page ${leaving ? 'video-exit' : ''} video-${page} ${page === 'flowers' && !flowerLetterVisible ? 'flower-assembly-page' : ''} ${page === 'gifts' && giftsSeen ? 'gifts-seen' : ''}`}>
       {page === 'cover' && <><h1 className="cover-script">Happy Monthsary &amp; Birthday, Mahal! ♡</h1><button className="cover-envelope" onClick={open} aria-label="Open envelope"><img className={opened ? "cover-image opening-image" : "cover-image"} src={asset("images/crimson-envelope.png")} alt="Crimson envelope with antique gold wax seal"/></button><p className="video-hint">tap the envelope for the surprise...</p></>}
       {page === 'message' && <><div className="message-photos"><div className="video-polaroid message-photo-first"><img src={asset(birthday.messagePhotos[0])} alt="Our memory together"/></div><div className="video-polaroid message-photo-second"><img src={asset(birthday.messagePhotos[1])} alt="Another special moment together"/></div><div className="balloon-pair balloon-left" aria-hidden="true"><Heart fill="currentColor"/><Heart fill="currentColor"/></div><div className="balloon-pair balloon-right" aria-hidden="true"><Heart fill="currentColor"/><Heart fill="currentColor"/></div></div><article className="video-letter"><h1>Happy Birthday and Happy Monthsary, Mahal! ♡</h1>{birthday.letter.map((line,i)=><p key={i}>{line}</p>)}<p>Forever yours,<br/>{birthday.sender}</p></article><button className="video-next" onClick={finishGift}>{allOpened ? 'Next →' : 'Back to gifts →'}</button></>}
       {page === 'gifts' && <><h1>Gifts for you</h1><div className="video-gifts" ref={giftGrid}>
@@ -355,7 +358,8 @@ function Surprise() {
         <button className="reveal-cake" onClick={()=>go('cake')}><svg className="gift-image cake-gift-art" viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="giftCakePink" x2="0" y2="1"><stop stopColor="#ffe5d8"/><stop offset="1" stopColor="#eaa1ac"/></linearGradient></defs><ellipse cx="75" cy="126" rx="61" ry="9" fill="#e8c3aa"/><path d="M22 80 Q75 60 128 80 V116 Q75 137 22 116Z" fill="url(#giftCakePink)" stroke="#b96c76" strokeWidth="1.5"/><ellipse cx="75" cy="80" rx="53" ry="17" fill="#fff3dc"/><path d="M22 80 Q30 99 39 85 Q49 110 61 88 Q74 111 86 88 Q98 108 109 85 Q122 101 128 80" fill="#fff3dc" stroke="#d88c96" strokeWidth="1.5"/><path d="M25 109 Q75 129 125 109" fill="none" stroke="#c85570" strokeWidth="5" strokeDasharray="3 5" strokeLinecap="round"/><g fill="#b92743"><circle cx="39" cy="75" r="7"/><circle cx="110" cy="75" r="7"/><circle cx="75" cy="87" r="7"/></g><g stroke="#f6b7c5" strokeWidth="7" strokeLinecap="round"><path d="M49 72 V43"/><path d="M75 68 V34"/><path d="M101 72 V43"/></g><g stroke="#b84260" strokeWidth="2"><path d="M46 49l6 5m-6 3l6 5M72 40l6 5m-6 3l6 5M98 49l6 5m-6 3l6 5"/></g><g fill="#ffd483" stroke="#e99646"><path d="M49 36 Q38 29 49 17 Q60 29 49 36"/><path d="M75 27 Q64 20 75 8 Q86 20 75 27"/><path d="M101 36 Q90 29 101 17 Q112 29 101 36"/></g></svg><span>Birthday Cake</span></button>
       </div></>}
       {page === 'memory' && <><h1>Memories Made With You</h1><div className="memory-composition"><div className="filmstrip">{Array.from({length:4},(_,i)=><div key={i}>{photo(i)}</div>)}</div><article className="white-letter">{birthday.memoryLetter.map((line,i)=><p key={i}>{line}</p>)}<img className="memory-floral memory-hibiscus" src={asset("images/red-hibiscus.png")} alt=""/><img className="memory-floral memory-lilies" src={asset("images/red-lilies.png")} alt=""/></article></div><div className="memory-gallery"><div className="video-collage"><div className="collage-backdrop">{photo(10)}</div><svg viewBox="0 0 300 350" aria-hidden="true"><path d="M70 35C250 10 240 160 85 130S20 290 240 300" fill="none" stroke="#f7cec1" strokeDasharray="3 5"/></svg>{Array.from({length:6},(_,i)=><div key={i} className="video-polaroid">{photo(i+4)}</div>)}</div></div><button className="video-next" onClick={finishGift}>{allOpened ? 'Next →' : 'Back to gifts →'}</button></>}
-      {page === 'flowers' && <><div className="flower-card"><article className="white-letter flower-card-paper">
+      {page === 'flowers' && !flowerLetterVisible && <BouquetAssembly onContinue={()=>{setFlowerLetterVisible(true);window.scrollTo(0,0)}}/>}
+      {page === 'flowers' && flowerLetterVisible && <><div className="flower-card"><article className="white-letter flower-card-paper">
 <p>Flowers for you, Mahal! ♡</p>
 <p>Virtual flowers muna for now, HAHAHA. Pero sana kahit simpleng surprise lang ito, mapasaya pa rin kita at mapangiti ngayong special day mo.</p>
 <p>If there's one thing I want you to always remember, it's that you deserve to receive beautiful things, not just on your birthday or our monthsary, but even on ordinary days.</p>
