@@ -64,52 +64,156 @@
 .bouquet-assembly-art [data-assembly] { transform-box: fill-box; transform-origin: center; }
 .bouquet-assembly-art.is-assembling [data-assembly] { opacity: 0; }
 
+/* The closed envelope is real layered paper artwork, so its flap and letter can move. */
 .flower-actions {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  min-height: 112px;
+  min-height: 147px;
   gap: 4px;
 }
 .video-birthday .flower-envelope-trigger {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 0 16px;
+  gap: 8px;
+  padding: 4px 24px;
   color: #ffe6d4;
-  font: 500 17px/1.2 'Caveat', Georgia, serif;
+  font: 500 19px/1.2 'Caveat', Georgia, serif;
   background: none;
   border: 0;
   border-radius: 10px;
-  animation: flower-envelope-arrive 1s cubic-bezier(.2,.75,.2,1) both;
+  animation: flower-envelope-arrive 1.15s cubic-bezier(.19,.85,.27,1) both;
 }
 .video-birthday .flower-envelope-trigger[hidden] { display: none; }
-.flower-envelope-trigger img { width: 76px; height: 56px; object-fit: contain; filter: drop-shadow(0 4px 10px #e9b59250); transition: transform .25s ease; }
-.flower-envelope-trigger:hover img, .flower-envelope-trigger:focus-visible img { transform: scale(1.10); }
-@keyframes flower-envelope-arrive { from { opacity: 0; transform: translateY(18px) scale(.78); } to { opacity: 1; transform: none; } }
-.video-birthday .flower-combined-page .flower-actions .video-next { margin: 0; min-height: 40px; font-size: 16px; opacity: .9; }
+.flower-envelope-art {
+  display: block;
+  position: relative;
+  width: clamp(124px, 22vw, 162px);
+  aspect-ratio: 1.58;
+  isolation: isolate;
+  perspective: 650px;
+  filter: drop-shadow(0 7px 12px #1b000a95);
+}
+.flower-envelope-art > span { position: absolute; display: block; }
+.flower-envelope-back {
+  inset: 0; border-radius: 5px; background: linear-gradient(145deg,#ad6258,#d7a88a);
+  box-shadow: inset 0 0 0 1px #e5bc9c;
+  z-index: 0;
+}
+.flower-envelope-front {
+  inset: 0; z-index: 3; border-radius: 5px;
+  clip-path: polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);
+  background: linear-gradient(32deg,transparent 49.5%,#ac796633 50%,transparent 51%) left/50% 100% no-repeat,
+    linear-gradient(-32deg,transparent 49.5%,#ac796633 50%,transparent 51%) right/50% 100% no-repeat,
+    linear-gradient(145deg,#fff2d8,#e4b78c);
+  box-shadow: inset 0 0 0 1px #c99775;
+}
+.flower-envelope-flap {
+  inset: 0 0 29%; z-index: 4;
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  backface-visibility: visible;
+  filter: drop-shadow(0 2px 2px #936c56);
+}
+.flower-envelope-flap::before {
+  content: '';
+  position: absolute; inset: 0;
+  clip-path: polygon(0 0,100% 0,100% 10%,54% 91%,50% 100%,46% 91%,0 10%);
+  background: linear-gradient(160deg,#fff4de,#e3b991);
+}
+.flower-envelope-seal {
+  position: absolute; left: 50%; top: 72%; transform: translateX(-50%);
+  display: grid; place-items: center; width: 23%; aspect-ratio: 1;
+  border-radius: 47% 52% 49% 46%; border: 2px solid #b85a68;
+  background: radial-gradient(circle at 35% 25%,#b65062,#70152b 77%);
+  box-shadow: 0 2px 4px #63182a60, inset 0 0 0 2px #8b233d;
+  color: #f2c0ae; font: 500 clamp(12px, 3vw, 23px)/1 Georgia, serif;
+}
+.flower-envelope-note {
+  left: 9%; right: 9%; top: 5%; bottom: 7%; z-index: 2;
+  border-radius: 3px;
+  border: 1px solid #e0b68c;
+  background: linear-gradient(130deg,#fff8e9,#f5dfbe);
+  box-shadow: 0 4px 7px #46101d30;
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 8%;
+  color: #9f3d53; font: 400 24px/1 Georgia,serif;
+}
+.flower-envelope-note i { width: 58%; height: 1px; background: #b66f6777; }
+.flower-envelope-note i:last-child { width: 40%; }
+.flower-envelope-trigger:hover .flower-envelope-art, .flower-envelope-trigger:focus-visible .flower-envelope-art { transform: scale(1.06); }
+@keyframes flower-envelope-arrive {
+  0% { opacity: 0; transform: translateY(32px) scale(.45); }
+  62% { opacity: 1; transform: translateY(-6px) scale(1.09); }
+  81% { transform: translateY(2px) scale(.97); }
+  100% { opacity: 1; transform: none; }
+}
+.video-birthday .flower-combined-page .flower-actions .video-next { margin: 0; min-height: 36px; font-size: 16px; opacity: .9; }
 
-/* Native modal provides keyboard containment, Escape dismissal, and an inert backdrop. */
+/* Native dialog holds the opening animation and the full, independently scrolling letter. */
 .flower-letter-modal {
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(calc(100% - 32px), 570px);
-  max-height: min(86dvh, 780px);
+  width: min(calc(100% - 20px), 640px);
+  max-width: none;
+  max-height: 94dvh;
   padding: 0;
-  border: 1px solid #dfae8a;
-  border-radius: 14px;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: #44272a;
+}
+.flower-letter-modal::backdrop { background: #19030bc9; backdrop-filter: blur(7px); }
+.flower-letter-panel {
+  width: 100%;
+  max-height: min(92dvh, 850px);
   overflow: auto;
   overscroll-behavior: contain;
+  border: 1px solid #dfae8a;
+  border-radius: 14px;
   background: #fff5e7;
-  color: #44272a;
   box-shadow: 0 24px 90px #170006a6;
 }
-.flower-letter-modal[open] { animation: flower-letter-unfold .8s cubic-bezier(.18,.7,.25,1) both; }
-.flower-letter-modal::backdrop { background: #19030bc9; backdrop-filter: blur(7px); }
-@keyframes flower-letter-unfold { from { opacity: 0; transform: translateY(28px) scale(.92); } to { opacity: 1; transform: none; } }
+.flower-letter-modal[open] .flower-letter-panel {
+  animation: flower-letter-pop .85s 1.85s cubic-bezier(.18,.7,.25,1) both;
+}
+@keyframes flower-letter-pop {
+  0% { visibility: hidden; transform: translateY(68px) scale(.25); opacity: 0; }
+  10% { visibility: visible; opacity: 1; }
+  72% { transform: translateY(-7px) scale(1.035); opacity: 1; }
+  100% { visibility: visible; transform: none; opacity: 1; }
+}
+.flower-letter-opening-stage {
+  position: fixed; left: 50%; top: 50%; z-index: 4;
+  width: min(72vw, 295px);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.flower-letter-opening-stage .flower-envelope-art { width: 100%; }
+.flower-letter-opening-stage .flower-envelope-seal { font-size: 28px; }
+.flower-letter-modal[open] .flower-letter-opening-stage { animation: flower-envelope-stage 2.7s ease both; }
+.flower-letter-modal[open] .flower-letter-opening-stage .flower-envelope-flap { animation: flower-flap-open .65s .56s ease-in-out both; }
+.flower-letter-modal[open] .flower-letter-opening-stage .flower-envelope-note { animation: flower-paper-rise .9s 1.04s cubic-bezier(.22,.75,.2,1) both; }
+@keyframes flower-envelope-stage {
+  0% { transform: translate(calc(-50% + var(--envelope-x, 0px)), calc(-50% + var(--envelope-y, 60px))) scale(.48); opacity: 1; }
+  21% { transform: translate(-50%,-50%) scale(1.02); opacity: 1; }
+  65% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+  80% { transform: translate(-50%,-38%) scale(.93); opacity: 0; }
+  100% { visibility: hidden; opacity: 0; }
+}
+@keyframes flower-flap-open {
+  0% { transform: rotateX(0deg); z-index: 4; }
+  49% { z-index: 4; }
+  50% { z-index: 1; }
+  100% { transform: rotateX(180deg); z-index: 1; }
+}
+@keyframes flower-paper-rise {
+  0% { transform: translateY(0) scale(.95); }
+  70% { transform: translateY(-75%) scale(1.04) rotate(-2deg); }
+  100% { transform: translateY(-91%) scale(1.08); }
+}
 .flower-letter-shell {
   position: relative;
   margin: 8px;
@@ -134,7 +238,7 @@
   font: 400 26px/1 Georgia, serif;
 }
 .flower-letter-close:focus-visible, .flower-letter-song button:focus-visible { outline-color: #85283d; }
-.flower-letter-paper { text-align: center; font: 600 clamp(17px, 4.4vw, 21px)/1.52 var(--hand, Georgia, serif); }
+.flower-letter-paper { text-align: center; font: 600 clamp(18px, 4.8vw, 23px)/1.55 var(--hand, Georgia, serif); }
 .flower-letter-paper h2 { margin: 0 0 18px; color: #85283d; font: 400 clamp(30px, 7vw, 44px)/1.2 'Great Vibes', cursive; }
 .flower-letter-paper p { margin: 0; }
 .flower-letter-paper p+p { margin-top: 1em; }
@@ -143,15 +247,27 @@
 .video-birthday .flower-letter-song .flower-vinyl-button { position: relative; inset: auto; flex: 0 0 75px; width: 75px; height: 75px; margin: 0; }
 @media (max-width: 600px) {
   .flower-combined-heading h1 { font-size: clamp(32px, 8.7vw, 44px); }
-  .bouquet-assembly { width: min(105%, 430px, 57dvh); }
-  .flower-letter-paper { font-size: clamp(17px, 4.7vw, 20px); }
+  .bouquet-assembly { width: min(105%, 430px, 51dvh); }
+  .flower-letter-paper { font-size: clamp(18px, 5vw, 21px); }
 }
 @media (max-height: 650px) {
-  .bouquet-assembly { width: min(100%, 49dvh); }
+  .bouquet-assembly { width: min(100%, 44dvh); }
   .flower-opening { padding-top: 8px; }
-  .flower-actions { min-height: 100px; }
+  .flower-actions { min-height: 132px; }
+  .flower-envelope-art { width: 124px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bouquet-assembly-sky i { animation: none; opacity: .45; }
-  .flower-letter-modal[open], .flower-envelope-trigger { animation: none; }
+  /* The user-triggered opening still shows the flap and paper, without the long
+     flight or large zoom when reduced motion is requested. */
+  .video-birthday .flower-envelope-trigger { animation: flower-envelope-gentle .5s ease both; animation-duration: .5s !important; }
+  .flower-letter-modal[open] .flower-letter-opening-stage { animation: flower-stage-gentle 1.45s ease both; animation-duration: 1.45s !important; }
+  .flower-letter-modal[open] .flower-letter-opening-stage .flower-envelope-flap { animation: flower-flap-open .4s .1s ease both; animation-duration: .4s !important; }
+  .flower-letter-modal[open] .flower-letter-opening-stage .flower-envelope-note { animation: flower-paper-gentle .55s .45s ease both; animation-duration: .55s !important; }
+  .flower-letter-modal[open] .flower-letter-panel { animation: flower-panel-gentle .45s 1.1s ease both; animation-duration: .45s !important; }
 }
+
+@keyframes flower-envelope-gentle { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes flower-stage-gentle { 0%,72% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes flower-paper-gentle { from { transform: translateY(0); } to { transform: translateY(-38%); } }
+@keyframes flower-panel-gentle { 0% { visibility: hidden; opacity: 0; transform: scale(.94); } 15% { visibility: visible; } 100% { visibility: visible; opacity: 1; transform: none; } }

@@ -231,21 +231,39 @@ function FlowerGift({ onSong, onFinish, allOpened }: { onSong: () => void; onFin
   const [ready, setReady] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
   function openLetter() {
-    if (!dialog.current?.open) dialog.current?.showModal()
+    const modal = dialog.current
+    const envelope = trigger.current?.querySelector('.flower-envelope-art')
+    if (!modal || modal.open || !envelope) return
+    const bounds = envelope.getBoundingClientRect()
+    modal.style.setProperty('--envelope-x', `${bounds.left + bounds.width / 2 - window.innerWidth / 2}px`)
+    modal.style.setProperty('--envelope-y', `${bounds.top + bounds.height / 2 - window.innerHeight / 2}px`)
+    modal.showModal()
+    modal.querySelector('.flower-letter-panel')?.scrollTo(0, 0)
   }
+  const envelopeArt = <span className="flower-envelope-art" aria-hidden="true">
+    <span className="flower-envelope-back"/>
+    <span className="flower-envelope-note"><span>♡</span><i/><i/><i/></span>
+    <span className="flower-envelope-front"/>
+    <span className="flower-envelope-flap"><span className="flower-envelope-seal">♡</span></span>
+  </span>
   return <div className="flower-opening">
     <header className="flower-combined-heading"><h1>Flowers for you, Mahal! ♡</h1></header>
     <BouquetAssembly onComplete={setReady}/>
     <div className="flower-actions">
       <button ref={trigger} type="button" className="flower-envelope-trigger" hidden={!ready} onClick={openLetter} aria-haspopup="dialog">
-        <img src={asset("images/envelope.png")} alt=""/>
+        {envelopeArt}
         <span>Open my letter</span>
       </button>
       <button className="video-next" onClick={onFinish}>{allOpened ? 'Next →' : 'Back to gifts →'}</button>
     </div>
     <dialog ref={dialog} className="flower-letter-modal" aria-labelledby="flower-letter-title" onClose={()=>trigger.current?.focus()}>
-      <button type="button" className="flower-letter-close" autoFocus aria-label="Close letter" onClick={()=>dialog.current?.close()}>×</button>
+      <div className="flower-letter-opening-stage" aria-hidden="true">{envelopeArt}</div>
+      <div className="flower-letter-panel" onAnimationEnd={event=>{
+        if (event.target === event.currentTarget && dialog.current?.open) closeButton.current?.focus({preventScroll:true})
+      }}>
+      <button ref={closeButton} type="button" className="flower-letter-close" aria-label="Close letter" onClick={()=>dialog.current?.close()}>×</button>
       <div className="flower-letter-shell">
         <article className="flower-letter-paper">
           <h2 id="flower-letter-title">Flowers for you, Mahal! ♡</h2>
@@ -260,6 +278,7 @@ function FlowerGift({ onSong, onFinish, allOpened }: { onSong: () => void; onFin
           <button type="button" className="flower-vinyl-button" aria-label="Open your song" onClick={()=>{dialog.current?.close(); onSong()}}><img className="flower-vinyl-art" src={asset("images/vinyl-slow.gif")} alt=""/><svg className="vinyl-click-label" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="vinyl-label-curve" d="M 28,51 Q 60,12 92,51"/></defs><text><textPath href="#vinyl-label-curve" startOffset="50%" textAnchor="middle">Click Here</textPath></text></svg></button>
           <span>Open your song</span>
         </div>
+      </div>
       </div>
     </dialog>
   </div>
