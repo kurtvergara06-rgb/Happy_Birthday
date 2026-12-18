@@ -70,9 +70,7 @@ function BouquetAssembly() {
         <radialGradient id="assembly-rose-2" cx=".35" cy=".2" r=".92"><stop stopColor="#d46b82"/><stop offset=".5" stopColor="#9e254a"/><stop offset="1" stopColor="#410b23"/></radialGradient>
         <linearGradient id="assembly-leaf" x1="0" x2="1" y1=".2" y2="1"><stop stopColor="#9aa77c"/><stop offset=".42" stopColor="#46684b"/><stop offset="1" stopColor="#173e31"/></linearGradient>
         <linearGradient id="assembly-ribbon" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e7c890"/><stop offset=".3" stopColor="#a97037"/><stop offset=".55" stopColor="#f7dda8"/><stop offset="1" stopColor="#825122"/></linearGradient>
-        <radialGradient id="assembly-halo"><stop stopColor="#d8837b" stopOpacity=".18"/><stop offset="1" stopColor="#d8837b" stopOpacity="0"/></radialGradient>
       </defs>
-      <ellipse cx="210" cy="215" rx="205" ry="220" fill="url(#assembly-halo)"/>
       {roses.map(([x,y], i) => <g key={i} data-assembly={450 + i * 165}>
         <path d={`M${x} ${y+17} Q${x * .45 + 115} 296 ${201 + i * 2} ${429 - (i % 3) * 6}`} fill="none" stroke="#284737" strokeWidth="5.5" strokeLinecap="round"/>
         <path d={`M${x} ${y+17} Q${x * .45 + 115} 296 ${201 + i * 2} ${429 - (i % 3) * 6}`} fill="none" stroke="#8b9a67" strokeOpacity=".55" strokeWidth="1.2"/>
