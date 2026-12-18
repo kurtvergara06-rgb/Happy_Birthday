@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './BouquetAssembly.css'
 
 const duration = 16000
@@ -25,7 +25,7 @@ const petal = 'M-8 9 C-29 5 -47 -16 -42 -35 C-39 -51 -24 -61 -9 -55 C3 -63 30 -5
 const petalHighlight = 'M-35 -31 C-31 -46 -21 -53 -10 -49 C3 -55 22 -43 29 -32'
 const random = (seed: number) => { const n = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n) }
 
-function BouquetAssembly() {
+function SvgBouquetArt() {
   const svg = useRef<SVGSVGElement>(null)
   const [playing, setPlaying] = useState(true)
 
@@ -55,15 +55,7 @@ function BouquetAssembly() {
     return () => { window.clearTimeout(timer); animations.forEach(animation => animation.cancel()) }
   }, [playing])
 
-  return <div className="bouquet-assembly">
-    <div className="bouquet-assembly-sky" aria-hidden="true">
-      {Array.from({ length: 58 }, (_, i) => <i key={i} style={{
-        left: `${random(i + 100) * 100}%`, top: `${random(i + 250) * 100}%`,
-        width: i % 7 === 0 ? 3 : 1.5, height: i % 7 === 0 ? 3 : 1.5,
-        animationDelay: `${-random(i + 500) * 6}s`,
-      }}/>)}
-    </div>
-    <svg ref={svg} className={`bouquet-assembly-art ${playing ? 'is-assembling' : ''}`} viewBox="0 0 420 465" role="img" aria-label="A bouquet of burgundy and pink roses, green leaves, and a golden ribbon">
+  return <svg ref={svg} className={`bouquet-assembly-art ${playing ? 'is-assembling' : ''}`} viewBox="0 0 420 465" role="img" aria-label="A bouquet of burgundy and pink roses, green leaves, and a golden ribbon">
       <defs>
         <radialGradient id="assembly-rose-0" cx=".38" cy=".22" r=".85"><stop stopColor="#f4a3ac"/><stop offset=".42" stopColor="#c94965"/><stop offset="1" stopColor="#64142f"/></radialGradient>
         <radialGradient id="assembly-rose-1" cx=".37" cy=".18" r=".9"><stop stopColor="#ffe0d5"/><stop offset=".42" stopColor="#e89a9e"/><stop offset="1" stopColor="#a6405e"/></radialGradient>
@@ -96,9 +88,33 @@ function BouquetAssembly() {
       <g data-assembly="12600"><path d="M206 370 Q182 396 174 424 L189 418 L199 430 Q204 397 216 379Z" fill="url(#assembly-ribbon)" stroke="#e6bc7e" strokeWidth=".7"/></g>
       <g data-assembly="12750"><path d="M216 370 Q245 396 254 421 L238 416 L229 430 Q221 398 207 378Z" fill="url(#assembly-ribbon)" stroke="#e6bc7e" strokeWidth=".7"/></g>
       <g data-assembly="13000"><path d="M201 361 Q212 357 221 363 L221 376 Q211 381 202 375Z" fill="url(#assembly-ribbon)" stroke="#ffe0aa" strokeWidth="1"/></g>
-    </svg>
+  </svg>
+}
+
+export default function BouquetAssembly() {
+  const host = useRef<HTMLDivElement>(null)
+  const [fallback, setFallback] = useState(false)
+  useEffect(() => {
+    if (fallback || !host.current) return
+    let cancelled = false
+    let cleanup: (() => void) | undefined
+    const element = host.current
+    void import('./BouquetThree').then(({ mountBouquet3D }) => {
+      if (cancelled) return
+      cleanup = mountBouquet3D(element, () => { if (!cancelled) setFallback(true) })
+    }).catch(() => { if (!cancelled) setFallback(true) })
+    return () => { cancelled = true; cleanup?.() }
+  }, [fallback])
+  return <div className="bouquet-assembly">
+    <div className="bouquet-assembly-sky" aria-hidden="true">
+      {Array.from({ length: 58 }, (_, i) => <i key={i} style={{
+        left: `${random(i + 100) * 100}%`, top: `${random(i + 250) * 100}%`,
+        width: i % 7 === 0 ? 3 : 1.5, height: i % 7 === 0 ? 3 : 1.5,
+        animationDelay: `${-random(i + 500) * 6}s`,
+      }}/>) }
+    </div>
+    {fallback ? <SvgBouquetArt/> : <div ref={host} className="bouquet-3d-canvas" role="img" aria-label="A three-dimensional bouquet of burgundy and pink roses, green leaves, and a golden ribbon"/>}
   </div>
 }
 
-export default BouquetAssembly
 

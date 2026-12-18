@@ -77,6 +77,8 @@
 .bouquet-assembly-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .bouquet-assembly-sky i { position: absolute; background: #ffe7ba; border-radius: 50%; opacity: .5; box-shadow: 0 0 6px #e7b98e; animation: bouquet-twinkle 4.5s ease-in-out infinite alternate; }
 @keyframes bouquet-twinkle { from { opacity: .16; } to { opacity: .84; } }
+.bouquet-3d-canvas { position: absolute; inset: 0; aspect-ratio: 420 / 465; overflow: hidden; }
+.bouquet-3d-canvas canvas { display: block; width: 100%; height: 100%; }
 .bouquet-assembly-art {
   display: block;
   width: 100%;
@@ -137,3 +139,4 @@
   .video-birthday .flower-combined-page .flower-vinyl-button { bottom: -2%; right: 0%; }
 }
 @media (prefers-reduced-motion: reduce) { .bouquet-assembly-sky i { animation: none; opacity: .45; } .flower-scroll-arrow { animation: none; } }
+

@@ -1,0 +1,246 @@
+import * as THREE from 'three'
+
+type Piece = {
+  mesh: THREE.Mesh
+  target: THREE.Vector3
+  rotation: THREE.Quaternion
+  start: THREE.Vector3
+  fromRotation: THREE.Quaternion
+  delay: number
+  duration: number
+}
+
+const rand = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v) }
+const point = (x: number, y: number, z = 0) => new THREE.Vector3((x - 210) / 100, (232.5 - y) / 100, z)
+const palettes = [
+  ['#76213c', '#ae3154', '#ea9aad'],
+  ['#b76a78', '#e9a4aa', '#ffe3d9'],
+  ['#60203a', '#942748', '#d86784'],
+]
+const flowers = [
+  [119, 130, .83, -12, 0], [207, 103, .96, 9, 1], [293, 132, .82, 22, 2],
+  [76, 195, .72, -29, 2], [341, 195, .72, 20, 0],
+  [155, 182, 1.02, -18, 2], [253, 181, 1.05, 15, 0],
+  [118, 249, .78, 12, 1], [291, 250, .82, -8, 1], [207, 245, 1.07, -6, 0],
+] as const
+const foliage = [
+  [60, 155, 62, .95], [348, 145, -55, .95], [110, 93, 40, .72],
+  [300, 88, -29, .7], [57, 243, 76, 1], [357, 246, -75, 1],
+  [102, 309, 63, 1.13], [313, 309, -60, 1.13], [150, 322, 43, .8],
+  [272, 323, -42, .82], [192, 310, 20, .7], [236, 310, -20, .72],
+  [84, 219, 42, .58], [335, 224, -35, .58], [200, 62, -12, .65],
+] as const
+const layers = [
+  { count: 6, root: .055, length: .49, width: .285, base: 0, rise: .105, curl: .045 },
+  { count: 5, root: .035, length: .37, width: .24, base: .065, rise: .15, curl: .065 },
+  { count: 5, root: .022, length: .26, width: .18, base: .135, rise: .16, curl: .065 },
+  { count: 4, root: .012, length: .16, width: .115, base: .21, rise: .15, curl: .045 },
+  { count: 3, root: 0, length: .09, width: .072, base: .27, rise: .12, curl: .035 },
+]
+
+function surface(rows: number, cols: number, sample: (u: number, v: number) => [THREE.Vector3, THREE.Color]) {
+  const positions: number[] = [], colors: number[] = [], indices: number[] = []
+  for (let y = 0; y <= rows; y++) {
+    for (let x = 0; x <= cols; x++) {
+      const [p, c] = sample(y / rows, x / cols * 2 - 1)
+      positions.push(p.x, p.y, p.z)
+      colors.push(c.r, c.g, c.b)
+    }
+  }
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const a = y * (cols + 1) + x, b = a + 1, c = a + cols + 1, d = c + 1
+    indices.push(a, b, c, b, d, c)
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+function rosePetal(layer: typeof layers[number], tone: number, seed: number) {
+  const [shadow, mid, edge] = palettes[tone].map(color => new THREE.Color(color))
+  const irregularity = rand(seed) * .8 + .6
+  return surface(14, 12, (u, v) => {
+    // A broad folded petal, narrow at the base, rounded and curled at the tip.
+    const width = layer.width * (Math.sin(Math.PI * u * .73) * .91 + .045)
+    const scallop = Math.sin(v * 3 + seed) * .003 * Math.pow(u, 5)
+    const x = v * width
+    const y = layer.root + layer.length * u - layer.width * .48 * v * v * u + scallop
+    const cup = layer.curl * v * v * Math.sin(Math.PI * u * .84)
+    const edgeCurl = Math.pow(u, 5) * (layer.curl * .68 + .004 * Math.sin(v * 3 + seed))
+    const z = layer.base + layer.rise * u + cup + edgeCurl - .035 * Math.sin(Math.PI * u) * irregularity
+    const color = shadow.clone().lerp(mid, Math.min(1, u * 1.7)).lerp(edge, Math.pow(u, 3) * .57 + Math.pow(Math.abs(v), 3) * .13)
+    color.multiplyScalar(.91 + rand(seed + 8) * .12)
+    return [new THREE.Vector3(x, y, z), color]
+  })
+}
+
+function leafMeshGeometry(seed: number) {
+  const dark = new THREE.Color('#173826'), green = new THREE.Color('#526f43'), vein = new THREE.Color('#b9b586')
+  return surface(14, 8, (u, v) => {
+    const width = .224 * Math.sin(Math.PI * u) * (1 - .23 * u)
+    const serration = 1 + .035 * Math.sin(u * 22 * Math.PI)
+    const x = v * width * serration
+    const y = -.36 + u * .83
+    const z = .055 * Math.sin(Math.PI * u) - .064 * v * v * Math.sin(Math.PI * u) + .018 * Math.sin(u * 3 + seed)
+    const color = dark.clone().lerp(green, .45 + .5 * u).lerp(vein, Math.exp(-70 * Math.abs(v)) * .48)
+    return [new THREE.Vector3(x, y, z), color]
+  })
+}
+
+function ribbonGeometry(points: THREE.Vector3[], width: number, tail = false) {
+  const curve = new THREE.CatmullRomCurve3(points)
+  const amber = new THREE.Color('#9b5a27'), gold = new THREE.Color('#e7bd6e'), highlight = new THREE.Color('#ffeab2')
+  return surface(25, 8, (u, v) => {
+    const center = curve.getPoint(u), tangent = curve.getTangent(u)
+    const normal = new THREE.Vector3(-tangent.y, tangent.x, 0).normalize()
+    const w = width * (tail ? .72 + .28 * u : .35 + .65 * Math.sin(Math.PI * u))
+    center.addScaledVector(normal, v * w)
+    center.z += (1 - v * v) * w * .31
+    if (tail) center.y += Math.pow(u, 10) * (1 - Math.abs(v)) * .075
+    const color = amber.clone().lerp(gold, .35 + .45 * Math.sin(Math.PI * u)).lerp(highlight, (1 - Math.abs(v)) * .16)
+    return [center, color]
+  })
+}
+
+export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () => void {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
+  renderer.setClearColor(0x000000, 0)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65))
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.15
+  const scene = new THREE.Scene()
+  const camera = new THREE.OrthographicCamera(-2.1, 2.1, 2.325, -2.325, .1, 25)
+  camera.position.set(0, 0, 9)
+  camera.lookAt(0, 0, 0)
+  scene.add(new THREE.HemisphereLight('#fff2e8', '#5e2336', 2.2))
+  const key = new THREE.DirectionalLight('#ffe8d2', 2.5)
+  key.position.set(-3, 5, 6)
+  scene.add(key)
+  const fill = new THREE.DirectionalLight('#ffd8ce', .85)
+  fill.position.set(1, -3, 6)
+  scene.add(fill)
+  const rim = new THREE.DirectionalLight('#ffb4be', 1.05)
+  rim.position.set(3, 2, -2)
+  scene.add(rim)
+  const group = new THREE.Group()
+  scene.add(group)
+  const pieces: Piece[] = []
+  function addPiece(geometry: THREE.BufferGeometry, color: string, pos: THREE.Vector3, quat: THREE.Quaternion, delay: number, roughness = .76, metalness = 0, scale = 1) {
+    const mat = new THREE.MeshStandardMaterial({
+      color, vertexColors: !!geometry.getAttribute('color'), roughness, metalness,
+      side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false,
+    })
+    mat.forceSinglePass = true
+    const mesh = new THREE.Mesh(geometry, mat)
+    mesh.scale.setScalar(scale)
+    const i = pieces.length
+    const angle = rand(i + 6) * 2 * Math.PI
+    const d = reduced ? 0 : 1.25 + rand(i + 31) * 1.25
+    const start = pos.clone().add(new THREE.Vector3(Math.cos(angle) * d, Math.sin(angle) * d, reduced ? 0 : (rand(i + 32) - .5) * 1.5))
+    const fromRotation = quat.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, reduced ? 0 : (rand(i + 55) - .5) * 1.6, reduced ? 0 : (rand(i + 61) - .5) * 2.2)))
+    mesh.position.copy(start)
+    mesh.quaternion.copy(fromRotation)
+    mesh.visible = false
+    group.add(mesh)
+    pieces.push({ mesh, target: pos, rotation: quat, start, fromRotation, delay, duration: 1750 + rand(i + 90) * 700 })
+  }
+  function stem(start: THREE.Vector3, middle: THREE.Vector3, end: THREE.Vector3, delay: number, radius = .023) {
+    const curve = new THREE.CatmullRomCurve3([start, middle, end])
+    addPiece(new THREE.TubeGeometry(curve, 18, radius, 7, false), '#537245', new THREE.Vector3(), new THREE.Quaternion(), delay)
+  }
+  flowers.forEach(([x, y], i) => stem(point(x, y + 16, -.25), point(x * .44 + 116, 294, -.24), point(201 + i * 2, 429 - (i % 3) * 6, -.12), i * 145))
+  foliage.forEach(([x,y,angle,scale], i) => {
+    const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(.15 * (rand(i + 4) - .5), .24 * (rand(i + 7) - .5), angle * Math.PI / 180))
+    addPiece(leafMeshGeometry(i), '#ffffff', point(x,y,-.14 + (i % 3) * .026), rotation, 1350 + i * 205, .79, 0, scale)
+  })
+  flowers.forEach(([x,y,size,angle,tone], i) => {
+    // The front flowers overlap the back row in three-dimensional space.
+    const center = point(x,y,.07 + (y-100) * .0028)
+    const orient = new THREE.Quaternion().setFromEuler(new THREE.Euler((rand(i + 12) - .5) * .38, (rand(i + 23) - .5) * .40, -angle * Math.PI / 180))
+    const base = new THREE.SphereGeometry(.26, 14, 10)
+    base.scale(1,1,.40)
+    addPiece(base, palettes[tone][0], center.clone(), orient, 2800 + i * 440, .86, 0, size)
+    layers.forEach((layer, r) => {
+      for (let p = 0; p < layer.count; p++) {
+        const seed = i * 33 + r * 8 + p
+        const spin = p * 2 * Math.PI / layer.count + r * .90 + (rand(seed + 800) - .5) * .22
+        const quaternion = orient.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), spin))
+        addPiece(rosePetal(layer, tone, seed), '#ffffff', center.clone(), quaternion, 3100 + i * 440 + r * 670 + p * 95, .76, 0, size * (.95 + rand(seed + 11) * .08))
+      }
+    })
+  })
+  const bowParts = [
+    [point(210,369,.16), point(177,343,.23), point(151,346,.29), point(165,371,.26), point(210,369,.18)],
+    [point(210,369,.18), point(243,342,.24), point(269,346,.29), point(254,371,.26), point(210,369,.16)],
+    [point(207,370,.18), point(192,394,.22), point(180,423,.15)],
+    [point(215,370,.18), point(236,394,.20), point(250,423,.14)],
+  ]
+  bowParts.forEach((path,i) => addPiece(ribbonGeometry(path, i < 2 ? .105 : .075, i >= 2), '#ffffff', new THREE.Vector3(), new THREE.Quaternion(), 11750 + i*300, .46, .22))
+  const knot = new THREE.SphereGeometry(.095, 16, 12)
+  knot.scale(1.15,.9,.6)
+  addPiece(knot, '#dbb46d', point(210,369,.28), new THREE.Quaternion(), 13000, .45, .22)
+  host.appendChild(renderer.domElement)
+
+  let frame = 0, disposed = false
+  function render() { renderer.render(scene, camera) }
+  function resize() {
+    if (disposed) return
+    const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight)
+    renderer.setSize(w,h,false)
+    const aspect = w / h, vertical = 4.65
+    camera.left = -vertical * aspect / 2
+    camera.right = vertical * aspect / 2
+    camera.top = vertical / 2
+    camera.bottom = -vertical / 2
+    camera.updateProjectionMatrix()
+    render()
+  }
+  const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null
+  observer?.observe(host)
+  window.addEventListener('resize', resize)
+  const started = performance.now()
+  function tick(now: number) {
+    if (disposed) return
+    const elapsed = now-started
+    for (const piece of pieces) {
+      const progress = THREE.MathUtils.clamp((elapsed-piece.delay)/piece.duration,0,1)
+      if (progress <= 0) continue
+      piece.mesh.visible = true
+      const eased = 1-Math.pow(1-progress,3)
+      piece.mesh.position.lerpVectors(piece.start,piece.target,eased)
+      piece.mesh.quaternion.copy(piece.fromRotation).slerp(piece.rotation,eased)
+      const mat = piece.mesh.material as THREE.MeshStandardMaterial
+      mat.opacity = Math.min(1, progress*2.5)
+      if (progress >= 1 && mat.transparent) {
+        mat.transparent = false
+        mat.depthWrite = true
+        mat.needsUpdate = true
+      }
+    }
+    if (!reduced) group.rotation.y = Math.sin(Math.min(1, elapsed/16000)*Math.PI*2)*.09
+    render()
+    if (elapsed < 16000) frame = requestAnimationFrame(tick)
+  }
+  function contextLost(event: Event) { event.preventDefault(); if (!disposed) onFailure() }
+  renderer.domElement.addEventListener('webglcontextlost',contextLost)
+  resize()
+  frame = requestAnimationFrame(tick)
+  return () => {
+    disposed = true
+    cancelAnimationFrame(frame)
+    observer?.disconnect()
+    window.removeEventListener('resize', resize)
+    renderer.domElement.removeEventListener('webglcontextlost',contextLost)
+    for (const piece of pieces) {
+      piece.mesh.geometry.dispose()
+      ;(piece.mesh.material as THREE.Material).dispose()
+    }
+    renderer.dispose()
+    renderer.domElement.remove()
+  }
+}
