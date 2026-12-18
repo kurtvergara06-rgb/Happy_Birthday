@@ -25,7 +25,7 @@ const petal = 'M-8 9 C-29 5 -47 -16 -42 -35 C-39 -51 -24 -61 -9 -55 C3 -63 30 -5
 const petalHighlight = 'M-35 -31 C-31 -46 -21 -53 -10 -49 C3 -55 22 -43 29 -32'
 const random = (seed: number) => { const n = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n) }
 
-function SvgBouquetArt() {
+function SvgBouquetArt({ onComplete }: { onComplete: (ready: boolean) => void }) {
   const svg = useRef<SVGSVGElement>(null)
   const [playing, setPlaying] = useState(true)
 
@@ -55,14 +55,19 @@ function SvgBouquetArt() {
     return () => { window.clearTimeout(timer); animations.forEach(animation => animation.cancel()) }
   }, [playing])
 
-  return <svg ref={svg} className={`bouquet-assembly-art ${playing ? 'is-assembling' : ''}`} viewBox="0 0 420 465" role="img" aria-label="A bouquet of burgundy and pink roses, green leaves, and a golden ribbon">
+  useEffect(() => { if (!playing) onComplete(true) }, [playing, onComplete])
+
+  return <svg ref={svg} className={`bouquet-assembly-art ${playing ? 'is-assembling' : ''}`} viewBox="0 0 420 465" role="img" aria-label="A bouquet of burgundy and pink roses, green leaves, folded blush wrapping, and a golden ribbon">
       <defs>
         <radialGradient id="assembly-rose-0" cx=".38" cy=".22" r=".85"><stop stopColor="#f4a3ac"/><stop offset=".42" stopColor="#c94965"/><stop offset="1" stopColor="#64142f"/></radialGradient>
         <radialGradient id="assembly-rose-1" cx=".37" cy=".18" r=".9"><stop stopColor="#ffe0d5"/><stop offset=".42" stopColor="#e89a9e"/><stop offset="1" stopColor="#a6405e"/></radialGradient>
         <radialGradient id="assembly-rose-2" cx=".35" cy=".2" r=".92"><stop stopColor="#d46b82"/><stop offset=".5" stopColor="#9e254a"/><stop offset="1" stopColor="#410b23"/></radialGradient>
         <linearGradient id="assembly-leaf" x1="0" x2="1" y1=".2" y2="1"><stop stopColor="#9aa77c"/><stop offset=".42" stopColor="#46684b"/><stop offset="1" stopColor="#173e31"/></linearGradient>
         <linearGradient id="assembly-ribbon" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e7c890"/><stop offset=".3" stopColor="#a97037"/><stop offset=".55" stopColor="#f7dda8"/><stop offset="1" stopColor="#825122"/></linearGradient>
+        <linearGradient id="assembly-wrap" x1="0" y1=".2" x2="1" y2=".9"><stop stopColor="#8e3e57"/><stop offset=".46" stopColor="#e4a6af"/><stop offset=".7" stopColor="#ad627a"/><stop offset="1" stopColor="#6b2b43"/></linearGradient>
+        <linearGradient id="assembly-wrap-light" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f4c8c4"/><stop offset=".55" stopColor="#ce8798"/><stop offset="1" stopColor="#743347"/></linearGradient>
       </defs>
+      <g data-assembly="350"><path d="M210 366 L42 117 L80 55 L149 79 L178 37 L225 68 L266 38 L310 71 L351 54 L381 121 Z" fill="url(#assembly-wrap)" stroke="#efb7aa" strokeWidth="1.1"/><path d="M80 55 L210 366 L178 37 M266 38 L210 366 L351 54" fill="none" stroke="#f7cbbf" strokeOpacity=".55" strokeWidth="2"/></g>
       {roses.map(([x,y], i) => <g key={i} data-assembly={450 + i * 165}>
         <path d={`M${x} ${y+17} Q${x * .45 + 115} 296 ${201 + i * 2} ${429 - (i % 3) * 6}`} fill="none" stroke="#284737" strokeWidth="5.5" strokeLinecap="round"/>
         <path d={`M${x} ${y+17} Q${x * .45 + 115} 296 ${201 + i * 2} ${429 - (i % 3) * 6}`} fill="none" stroke="#8b9a67" strokeOpacity=".55" strokeWidth="1.2"/>
@@ -83,6 +88,7 @@ function SvgBouquetArt() {
         </g>))}
         <g data-assembly={6200 + i * 550}><path d="M-8 1 Q-14 -17 4 -15 Q19 -10 9 3 Q3 11 -8 1Z" fill={`url(#assembly-rose-${tone})`} stroke="#7a2944" strokeWidth=".9"/><path d="M-5 -7 Q2 -13 8 -5 Q10 1 2 2" fill="none" stroke="#ffe4d9" opacity=".55"/></g>
       </g>)}
+      <g data-assembly="10200"><path d="M43 204 L210 367 L166 445 L192 446 L210 452 L223 447 L249 444 L210 367 L377 202 L329 295 L210 366 L89 294Z" fill="url(#assembly-wrap)" stroke="#d694a1" strokeWidth="1.2"/><path d="M43 204 L210 367 L166 445 L185 445 L219 365 L89 294Z" fill="url(#assembly-wrap-light)"/><path d="M377 202 L210 367 L249 444 L232 447 L202 367 L329 295Z" fill="url(#assembly-wrap-light)"/><path d="M119 296 L214 320 L301 296 L210 369Z" fill="url(#assembly-wrap-light)" stroke="#d694a1" strokeWidth=".8"/></g>
       <g data-assembly="12100"><path d="M211 365 C184 334 143 330 150 354 C157 374 182 379 211 372Z" fill="url(#assembly-ribbon)" stroke="#efd5a0" strokeWidth=".8"/><path d="M205 369 Q174 351 158 351" fill="none" stroke="#885a33" strokeWidth="1.1"/></g>
       <g data-assembly="12400"><path d="M211 364 C238 337 278 331 269 355 C260 378 237 380 211 372Z" fill="url(#assembly-ribbon)" stroke="#efd5a0" strokeWidth=".8"/><path d="M217 369 Q242 352 262 351" fill="none" stroke="#885a33" strokeWidth="1.1"/></g>
       <g data-assembly="12600"><path d="M206 370 Q182 396 174 424 L189 418 L199 430 Q204 397 216 379Z" fill="url(#assembly-ribbon)" stroke="#e6bc7e" strokeWidth=".7"/></g>
@@ -91,7 +97,7 @@ function SvgBouquetArt() {
   </svg>
 }
 
-export default function BouquetAssembly() {
+export default function BouquetAssembly({ onComplete }: { onComplete: (ready: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null)
   const [fallback, setFallback] = useState(false)
   useEffect(() => {
@@ -101,10 +107,10 @@ export default function BouquetAssembly() {
     const element = host.current
     void import('./BouquetThree').then(({ mountBouquet3D }) => {
       if (cancelled) return
-      cleanup = mountBouquet3D(element, () => { if (!cancelled) setFallback(true) })
+      cleanup = mountBouquet3D(element, () => { if (!cancelled) setFallback(true) }, () => { if (!cancelled) onComplete(true) })
     }).catch(() => { if (!cancelled) setFallback(true) })
     return () => { cancelled = true; cleanup?.() }
-  }, [fallback])
+  }, [fallback, onComplete])
   return <div className="bouquet-assembly">
     <div className="bouquet-assembly-sky" aria-hidden="true">
       {Array.from({ length: 58 }, (_, i) => <i key={i} style={{
@@ -113,7 +119,7 @@ export default function BouquetAssembly() {
         animationDelay: `${-random(i + 500) * 6}s`,
       }}/>) }
     </div>
-    {fallback ? <SvgBouquetArt/> : <div ref={host} className="bouquet-3d-canvas" role="img" aria-label="A three-dimensional bouquet of burgundy and pink roses, green leaves, and a golden ribbon"/>}
+    {fallback ? <SvgBouquetArt onComplete={onComplete}/> : <div ref={host} className="bouquet-3d-canvas" role="img" aria-label="A three-dimensional bouquet of burgundy and pink roses, green leaves, folded blush wrapping, and a golden ribbon"/>}
   </div>
 }
 

@@ -144,7 +144,27 @@ function accentBlossom() {
   return geometry
 }
 
-export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () => void {
+function paperPanel(topLeft: THREE.Vector3, topRight: THREE.Vector3, baseLeft: THREE.Vector3, baseRight: THREE.Vector3, tone: number, crease: number) {
+  const shades = [
+    ['#723348', '#bc7388', '#efbab9'],
+    ['#a05469', '#d99bae', '#f6d2c8'],
+    ['#692c43', '#a76178', '#dea3af'],
+  ]
+  const [shadow, mid, light] = shades[tone].map(value => new THREE.Color(value))
+  return surface(18, 18, (u, v) => {
+    const t = (v + 1) / 2
+    const upper = topLeft.clone().lerp(topRight, t)
+    const bottom = baseLeft.clone().lerp(baseRight, t)
+    const point = upper.lerp(bottom, u)
+    const fold = Math.sin(Math.PI * t) * (1 - .65 * u)
+    point.z += crease * fold + .012 * Math.sin(u * 15 + t * 11)
+    const highlight = Math.exp(-Math.pow((t - .38) * 4.5, 2))
+    const color = shadow.clone().lerp(mid, .46 + .30 * fold).lerp(light, .46 * highlight * (1 - .36 * u))
+    return [point, color]
+  })
+}
+
+export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void, onComplete: () => void): () => void {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
   renderer.setClearColor(0x000000, 0)
@@ -190,6 +210,14 @@ export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () 
     group.add(mesh)
     pieces.push({ mesh, target: pos, rotation: quat, start, fromRotation, arc, delay, duration: 1750 + rand(i + 90) * 700 })
   }
+  // The back wrap is a fan of individually folded sheets, rather than a flat cone.
+  const backEdges = [[42,122],[70,61],[119,79],[163,36],[211,70],[260,38],[307,74],[349,57],[379,125]]
+  for (let i = 0; i < backEdges.length - 1; i++) {
+    const [lx,ly] = backEdges[i], [rx,ry] = backEdges[i+1]
+    const paper = paperPanel(point(lx,ly,-.52),point(rx,ry,-.52),point(197+i*2.8,367,-.19),point(201+i*2.8,369,-.19),i%3,.11 + .04*(i%2))
+    addPiece(paper,'#ffffff',new THREE.Vector3(),new THREE.Quaternion(),350+i*130,.91)
+  }
+
   function stem(start: THREE.Vector3, middle: THREE.Vector3, end: THREE.Vector3, delay: number, radius = .023) {
     const curve = new THREE.CatmullRomCurve3([start, middle, end])
     addPiece(new THREE.TubeGeometry(curve, 18, radius, 7, false), '#537245', new THREE.Vector3(), new THREE.Quaternion(), delay)
@@ -228,6 +256,21 @@ export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () 
     stem(point(root[0], root[1], z-.06), point((root[0]+x)/2, (root[1]+y)/2+5, z-.025), point(x,y,z), 1800+i*260+j*130, .0075)
     addPiece(accentBlossom(), '#ffffff', point(x,y,z+.025), new THREE.Quaternion().setFromEuler(new THREE.Euler(.2,0,j*.8)), 4300+i*440+j*190, .86, 0, .77+rand(i*3+j+141)*.28)
   }))
+  // Front sheets rise along the sides, leaving the flower heads unobstructed.
+  const wrapPanels = [
+    [point(42,203,.05),point(100,290,.18),point(198,365,.15),point(212,369,.18),1,.11],
+    [point(378,203,.04),point(320,290,.18),point(224,366,.15),point(209,369,.18),1,.11],
+    [point(90,291,.20),point(153,312,.24),point(201,369,.21),point(212,369,.21),0,.09],
+    [point(330,291,.20),point(267,312,.24),point(222,369,.21),point(210,369,.21),2,.09],
+    [point(119,296,.29),point(214,320,.34),point(205,369,.22),point(214,369,.22),1,.08],
+    [point(214,320,.34),point(301,296,.29),point(207,369,.22),point(218,369,.22),0,.08],
+    [point(203,364,.21),point(211,365,.19),point(168,443,.20),point(194,449,.22),1,.07],
+    [point(211,365,.19),point(219,364,.21),point(225,449,.22),point(251,443,.20),0,.07],
+    [point(206,365,.22),point(214,365,.22),point(189,449,.24),point(232,449,.24),2,.06],
+  ] as const
+  wrapPanels.forEach(([a,b,c,d,tone,crease],i) => {
+    addPiece(paperPanel(a,b,c,d,tone,crease),'#ffffff',new THREE.Vector3(),new THREE.Quaternion(),9300+i*270,.86)
+  })
   const bowParts = [
     [point(210,369,.16), point(177,343,.23), point(151,346,.29), point(165,371,.26), point(210,369,.18)],
     [point(210,369,.18), point(243,342,.24), point(269,346,.29), point(254,371,.26), point(210,369,.16)],
@@ -280,6 +323,7 @@ export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () 
     if (!reduced) group.rotation.y = Math.sin(Math.min(1, elapsed/16000)*Math.PI*2)*.115
     render()
     if (elapsed < 16000) frame = requestAnimationFrame(tick)
+    else onComplete()
   }
   function contextLost(event: Event) { event.preventDefault(); if (!disposed) onFailure() }
   renderer.domElement.addEventListener('webglcontextlost',contextLost)

@@ -1,41 +1,25 @@
-/* All overrides are scoped to the combined Flowers gift. */
+/* Flowers gift: the bouquet and envelope share one self-contained viewport. */
 .video-birthday .video-page.video-flowers.flower-combined-page {
   width: min(100%, 1180px);
   max-width: none;
   min-height: 0;
-  padding: 0 0 34px;
-  gap: clamp(24px, 4vw, 48px);
-  justify-content: flex-start;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+  justify-content: center;
 }
 .flower-opening {
   width: 100%;
-  min-height: calc(100vh - 25px);
-  min-height: calc(100dvh - max(25px, env(safe-area-inset-top)));
+  min-height: calc(100dvh - max(25px, env(safe-area-inset-top)) - max(22px, env(safe-area-inset-bottom)));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 2.4dvh, 24px);
-  padding: 16px 0 18px;
+  gap: clamp(6px, 1.6dvh, 18px);
+  padding: 16px 0 4px;
   box-sizing: border-box;
 }
-.flower-scroll-cue {
-  color: var(--romance-muted, #e8c6b9);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font: 400 15px/1.2 'Caveat', Georgia, serif;
-  text-align: center;
-}
-.flower-scroll-arrow {
-  font: 400 25px/1 Georgia, serif;
-  color: #e6b992;
-  animation: flower-scroll-nudge 2.4s ease-in-out infinite;
-}
-@keyframes flower-scroll-nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
 .flower-combined-heading {
-  position: relative;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -51,26 +35,17 @@
 }
 .flower-combined-heading::after {
   content: '';
-  display: block;
   width: min(36%, 140px);
   height: 1px;
   background: linear-gradient(90deg, transparent, #e8bd90aa, transparent);
-  margin-top: 14px;
-}
-.flower-combined-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  justify-items: center;
-  gap: 16px;
-  width: 100%;
+  margin-top: 10px;
 }
 .bouquet-assembly {
   position: relative;
   isolation: isolate;
   display: grid;
   place-items: center;
-  width: min(100%, 570px, 63dvh);
+  width: min(100%, 540px, 54dvh);
   aspect-ratio: 420 / 465;
   padding: 0;
 }
@@ -89,54 +64,94 @@
 .bouquet-assembly-art [data-assembly] { transform-box: fill-box; transform-origin: center; }
 .bouquet-assembly-art.is-assembling [data-assembly] { opacity: 0; }
 
-.flower-combined-layout .flower-dedication {
-  width: 100%;
-  max-width: 620px;
-  min-width: 0;
+.flower-actions {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 0 0 12px;
+  justify-content: flex-end;
+  min-height: 112px;
+  gap: 4px;
 }
-.video-birthday .flower-combined-page .flower-card {
-  width: 100%;
-  max-width: none;
-  padding: 6% 6% 10%;
-  transform: none;
+.video-birthday .flower-envelope-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 16px;
+  color: #ffe6d4;
+  font: 500 17px/1.2 'Caveat', Georgia, serif;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  animation: flower-envelope-arrive 1s cubic-bezier(.2,.75,.2,1) both;
 }
-.video-birthday .flower-combined-page .flower-frame-art {
+.video-birthday .flower-envelope-trigger[hidden] { display: none; }
+.flower-envelope-trigger img { width: 76px; height: 56px; object-fit: contain; filter: drop-shadow(0 4px 10px #e9b59250); transition: transform .25s ease; }
+.flower-envelope-trigger:hover img, .flower-envelope-trigger:focus-visible img { transform: scale(1.10); }
+@keyframes flower-envelope-arrive { from { opacity: 0; transform: translateY(18px) scale(.78); } to { opacity: 1; transform: none; } }
+.video-birthday .flower-combined-page .flower-actions .video-next { margin: 0; min-height: 40px; font-size: 16px; opacity: .9; }
+
+/* Native modal provides keyboard containment, Escape dismissal, and an inert backdrop. */
+.flower-letter-modal {
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-}
-.video-birthday .flower-combined-page .flower-card-paper {
-  min-height: 0;
-  padding: clamp(20px, 3vw, 36px) clamp(15px, 3vw, 34px) clamp(32px, 4vw, 46px);
+  margin: auto;
+  width: min(calc(100% - 32px), 570px);
+  max-height: min(86dvh, 780px);
+  padding: 0;
+  border: 1px solid #dfae8a;
+  border-radius: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fff5e7;
   color: #44272a;
-  background: #fff7e9;
-  font: 600 clamp(17px, 4.4vw, 21px)/1.52 var(--hand, Georgia, serif);
-  box-shadow: 0 8px 20px #19000545;
+  box-shadow: 0 24px 90px #170006a6;
 }
-.video-birthday .flower-combined-page .flower-card-paper p+p { margin-top: 1em; }
-.video-birthday .flower-combined-page .flower-card-paper p:last-child { color: #85283d; }
-.video-birthday .flower-combined-page .flower-stars { width: 16%; top: -2%; right: -1%; }
-.video-birthday .flower-combined-page .flower-vinyl-button { width: clamp(74px, 24%, 146px); bottom: -3%; right: 1%; }
-.video-birthday .flower-combined-page .video-next { margin-top: 22px; }
-
-@media (min-width: 900px) {
-  .flower-combined-layout .flower-dedication { max-width: 720px; }
-  .video-birthday .flower-combined-page .flower-card-paper { font-size: clamp(18px, 1.6vw, 22px); }
+.flower-letter-modal[open] { animation: flower-letter-unfold .8s cubic-bezier(.18,.7,.25,1) both; }
+.flower-letter-modal::backdrop { background: #19030bc9; backdrop-filter: blur(7px); }
+@keyframes flower-letter-unfold { from { opacity: 0; transform: translateY(28px) scale(.92); } to { opacity: 1; transform: none; } }
+.flower-letter-shell {
+  position: relative;
+  margin: 8px;
+  padding: 36px clamp(17px, 5vw, 38px) 14px;
+  border: 1px solid #b56d6860;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 15%, #fffaf2, #faebd7 100%);
 }
+.video-birthday .flower-letter-close {
+  position: sticky;
+  z-index: 2;
+  top: 12px;
+  margin: 12px 14px -50px auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #a64e6440;
+  border-radius: 50%;
+  background: #fff8ee;
+  color: #792c3e;
+  font: 400 26px/1 Georgia, serif;
+}
+.flower-letter-close:focus-visible, .flower-letter-song button:focus-visible { outline-color: #85283d; }
+.flower-letter-paper { text-align: center; font: 600 clamp(17px, 4.4vw, 21px)/1.52 var(--hand, Georgia, serif); }
+.flower-letter-paper h2 { margin: 0 0 18px; color: #85283d; font: 400 clamp(30px, 7vw, 44px)/1.2 'Great Vibes', cursive; }
+.flower-letter-paper p { margin: 0; }
+.flower-letter-paper p+p { margin-top: 1em; }
+.flower-letter-paper p:last-child { color: #85283d; }
+.flower-letter-song { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; color: #792c3e; font: 600 18px/1.2 'Caveat', Georgia, serif; }
+.video-birthday .flower-letter-song .flower-vinyl-button { position: relative; inset: auto; flex: 0 0 75px; width: 75px; height: 75px; margin: 0; }
 @media (max-width: 600px) {
-  .video-birthday .video-page.video-flowers.flower-combined-page { padding-top: 0; gap: 24px; }
-  .flower-combined-heading h1 { font-size: clamp(32px, 9vw, 44px); }
-  .flower-combined-layout { gap: 4px; }
-  .bouquet-assembly { width: min(107%, 430px, 63dvh); }
-  .video-birthday .flower-combined-page .flower-card { padding: 7% 5% 12%; }
-  .video-birthday .flower-combined-page .flower-card-paper { font-size: clamp(17px, 4.65vw, 20px); }
-  .video-birthday .flower-combined-page .flower-vinyl-button { bottom: -2%; right: 0%; }
+  .flower-combined-heading h1 { font-size: clamp(32px, 8.7vw, 44px); }
+  .bouquet-assembly { width: min(105%, 430px, 57dvh); }
+  .flower-letter-paper { font-size: clamp(17px, 4.7vw, 20px); }
 }
-@media (prefers-reduced-motion: reduce) { .bouquet-assembly-sky i { animation: none; opacity: .45; } .flower-scroll-arrow { animation: none; } }
-
+@media (max-height: 650px) {
+  .bouquet-assembly { width: min(100%, 49dvh); }
+  .flower-opening { padding-top: 8px; }
+  .flower-actions { min-height: 100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bouquet-assembly-sky i { animation: none; opacity: .45; }
+  .flower-letter-modal[open], .flower-envelope-trigger { animation: none; }
+}

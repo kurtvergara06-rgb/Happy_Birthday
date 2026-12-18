@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import { Heart, Download } from 'lucide-react'
 import confetti from 'canvas-confetti'
@@ -227,6 +227,44 @@ function QRView() {
   return <main className="universe qr-page"><Starfield /><section className="qr-card"><Heart fill="none" /><h1>For you ♡</h1><p>Scan this. I made something just for you.</p>{qr && <img className="qr-image" src={qr} alt="QR code for the birthday surprise" />}{error && <p role="alert">{error}</p>}<p className="qr-url">{destination}</p>{local && <p className="qr-warning">This is a local address. Open this page on the deployed public website to make a QR code she can scan anywhere.</p>}{qr && <a className="primary-button" href={qr} download="birthday-surprise-qr.png">Download QR code <Download size={17} /></a>}<a className="text-button" href={destination}>Preview the surprise</a></section></main>
 }
 
+function FlowerGift({ onSong, onFinish, allOpened }: { onSong: () => void; onFinish: () => void; allOpened: boolean }) {
+  const [ready, setReady] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  function openLetter() {
+    if (!dialog.current?.open) dialog.current?.showModal()
+  }
+  return <div className="flower-opening">
+    <header className="flower-combined-heading"><h1>Flowers for you, Mahal! ♡</h1></header>
+    <BouquetAssembly onComplete={setReady}/>
+    <div className="flower-actions">
+      <button ref={trigger} type="button" className="flower-envelope-trigger" hidden={!ready} onClick={openLetter} aria-haspopup="dialog">
+        <img src={asset("images/envelope.png")} alt=""/>
+        <span>Open my letter</span>
+      </button>
+      <button className="video-next" onClick={onFinish}>{allOpened ? 'Next →' : 'Back to gifts →'}</button>
+    </div>
+    <dialog ref={dialog} className="flower-letter-modal" aria-labelledby="flower-letter-title" onClose={()=>trigger.current?.focus()}>
+      <button type="button" className="flower-letter-close" autoFocus aria-label="Close letter" onClick={()=>dialog.current?.close()}>×</button>
+      <div className="flower-letter-shell">
+        <article className="flower-letter-paper">
+          <h2 id="flower-letter-title">Flowers for you, Mahal! ♡</h2>
+          <p>Virtual flowers muna for now, HAHAHA. Pero sana kahit simpleng surprise lang ito, mapasaya pa rin kita at mapangiti ngayong special day mo.</p>
+          <p>If there's one thing I want you to always remember, it's that you deserve to receive beautiful things, not just on your birthday or our monthsary, but even on ordinary days.</p>
+          <p>Thank you for being my pahinga, my favorite person, and someone I can always be myself with. Sobrang saya ko na ikaw ang kasama ko sa mga simpleng moments ng buhay ko.</p>
+          <p>Sana kahit gaano pa karaming birthdays at monthsaries ang dumaan, hindi ako magsawang pasayahin ka, at hindi ka rin magsawang tumanggap ng flowers galing sa akin.</p>
+          <p>These flowers may be virtual, but my love for you will always be real.</p>
+          <p>Happy Birthday and Happy Monthsary, Mahal! ♡</p>
+        </article>
+        <div className="flower-letter-song">
+          <button type="button" className="flower-vinyl-button" aria-label="Open your song" onClick={()=>{dialog.current?.close(); onSong()}}><img className="flower-vinyl-art" src={asset("images/vinyl-slow.gif")} alt=""/><svg className="vinyl-click-label" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="vinyl-label-curve" d="M 28,51 Q 60,12 92,51"/></defs><text><textPath href="#vinyl-label-curve" startOffset="50%" textAnchor="middle">Click Here</textPath></text></svg></button>
+          <span>Open your song</span>
+        </div>
+      </div>
+    </dialog>
+  </div>
+}
+
 function Surprise() {
   const [page, setPage] = useState('cover')
   const [leaving, setLeaving] = useState(false)
@@ -261,42 +299,6 @@ function Surprise() {
       { duration: 1500, delay: 300 + index * (page === 'message' ? 650 : 500), easing: 'ease-in-out', fill: 'both' }
     ))
     return () => animations.forEach(animation => animation.cancel())
-  }, [page])
-
-  // Reveal the entire dedication only when the reader scrolls into it.
-  useLayoutEffect(() => {
-    if (page !== 'flowers' || !messageScene.current || !('IntersectionObserver' in window) || typeof Element.prototype.animate !== 'function') return
-    const dedication = messageScene.current.querySelector<HTMLElement>('.flower-dedication')
-    if (!dedication) return
-    const paragraphs = Array.from(dedication.querySelectorAll<HTMLElement>('.flower-card-paper p'))
-    const gentle = reducedMotion()
-    const animations = new Map<Element, Animation>()
-    const cardReveal = dedication.animate(
-      gentle ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: 1800, easing: 'ease-out', fill: 'both' }
-    )
-    cardReveal.pause()
-    cardReveal.currentTime = 0
-    animations.set(dedication, cardReveal)
-    paragraphs.forEach((paragraph, index) => {
-      const animation = paragraph.animate(
-        gentle ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: 1000, delay: 200 + index * 170, easing: 'ease-out', fill: 'both' }
-      )
-      animation.pause()
-      animation.currentTime = 0
-      animations.set(paragraph, animation)
-    })
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return
-        animations.get(entry.target)?.play()
-        observer.unobserve(entry.target)
-      })
-    }, { threshold: .08, rootMargin: '0px 0px -24px 0px' })
-    observer.observe(dedication)
-    paragraphs.forEach(paragraph => observer.observe(paragraph))
-    return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()) }
   }, [page])
 
   useEffect(() => {
@@ -392,14 +394,7 @@ function Surprise() {
         <button className="reveal-cake" onClick={()=>go('cake')}><svg className="gift-image cake-gift-art" viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="giftCakePink" x2="0" y2="1"><stop stopColor="#ffe5d8"/><stop offset="1" stopColor="#eaa1ac"/></linearGradient></defs><ellipse cx="75" cy="126" rx="61" ry="9" fill="#e8c3aa"/><path d="M22 80 Q75 60 128 80 V116 Q75 137 22 116Z" fill="url(#giftCakePink)" stroke="#b96c76" strokeWidth="1.5"/><ellipse cx="75" cy="80" rx="53" ry="17" fill="#fff3dc"/><path d="M22 80 Q30 99 39 85 Q49 110 61 88 Q74 111 86 88 Q98 108 109 85 Q122 101 128 80" fill="#fff3dc" stroke="#d88c96" strokeWidth="1.5"/><path d="M25 109 Q75 129 125 109" fill="none" stroke="#c85570" strokeWidth="5" strokeDasharray="3 5" strokeLinecap="round"/><g fill="#b92743"><circle cx="39" cy="75" r="7"/><circle cx="110" cy="75" r="7"/><circle cx="75" cy="87" r="7"/></g><g stroke="#f6b7c5" strokeWidth="7" strokeLinecap="round"><path d="M49 72 V43"/><path d="M75 68 V34"/><path d="M101 72 V43"/></g><g stroke="#b84260" strokeWidth="2"><path d="M46 49l6 5m-6 3l6 5M72 40l6 5m-6 3l6 5M98 49l6 5m-6 3l6 5"/></g><g fill="#ffd483" stroke="#e99646"><path d="M49 36 Q38 29 49 17 Q60 29 49 36"/><path d="M75 27 Q64 20 75 8 Q86 20 75 27"/><path d="M101 36 Q90 29 101 17 Q112 29 101 36"/></g></svg><span>Birthday Cake</span></button>
       </div></>}
       {page === 'memory' && <><h1>Memories Made With You</h1><div className="memory-composition"><div className="filmstrip">{Array.from({length:4},(_,i)=><div key={i}>{photo(i)}</div>)}</div><article className="white-letter">{birthday.memoryLetter.map((line,i)=><p key={i}>{line}</p>)}<img className="memory-floral memory-hibiscus" src={asset("images/red-hibiscus.png")} alt=""/><img className="memory-floral memory-lilies" src={asset("images/red-lilies.png")} alt=""/></article></div><div className="memory-gallery"><div className="video-collage"><div className="collage-backdrop">{photo(10)}</div><svg viewBox="0 0 300 350" aria-hidden="true"><path d="M70 35C250 10 240 160 85 130S20 290 240 300" fill="none" stroke="#f7cec1" strokeDasharray="3 5"/></svg>{Array.from({length:6},(_,i)=><div key={i} className="video-polaroid">{photo(i+4)}</div>)}</div></div><button className="video-next" onClick={finishGift}>{allOpened ? 'Next →' : 'Back to gifts →'}</button></>}
-      {page === 'flowers' && <><div className="flower-opening"><header className="flower-combined-heading"><h1>Flowers for you, Mahal! ♡</h1></header><BouquetAssembly/><div className="flower-scroll-cue" aria-hidden="true"><span>Scroll for your letter</span><span className="flower-scroll-arrow">⌄</span></div></div><div className="flower-combined-layout"><div className="flower-dedication"><div className="flower-card"><article className="white-letter flower-card-paper">
-<p>Virtual flowers muna for now, HAHAHA. Pero sana kahit simpleng surprise lang ito, mapasaya pa rin kita at mapangiti ngayong special day mo.</p>
-<p>If there's one thing I want you to always remember, it's that you deserve to receive beautiful things, not just on your birthday or our monthsary, but even on ordinary days.</p>
-<p>Thank you for being my pahinga, my favorite person, and someone I can always be myself with. Sobrang saya ko na ikaw ang kasama ko sa mga simpleng moments ng buhay ko.</p>
-<p>Sana kahit gaano pa karaming birthdays at monthsaries ang dumaan, hindi ako magsawang pasayahin ka, at hindi ka rin magsawang tumanggap ng flowers galing sa akin.</p>
-<p>These flowers may be virtual, but my love for you will always be real.</p>
-<p>Happy Birthday and Happy Monthsary, Mahal! ♡</p>
-</article><img className="flower-frame-art" src={asset("images/Oxblood gingham scrapbook frame.png")} alt=""/><img className="flower-stars" src={asset("images/Embossed burgundy velvet star cluster.png")} alt=""/><button type="button" className="flower-vinyl-button" aria-label="Open your song" onClick={()=>go('song')}><img className="flower-vinyl-art" src={asset("images/vinyl-slow.gif")} alt=""/><svg className="vinyl-click-label" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="vinyl-label-curve" d="M 28,51 Q 60,12 92,51"/></defs><text><textPath href="#vinyl-label-curve" startOffset="50%" textAnchor="middle">Click Here</textPath></text></svg></button></div><button className="video-next" onClick={finishGift}>{allOpened ? 'Next →' : 'Back to gifts →'}</button></div></div></>}
+      {page === 'flowers' && <FlowerGift onSong={()=>go('song')} onFinish={finishGift} allOpened={allOpened}/>}
       {page === 'song' && <><h1>A Song for You</h1><div className="song-scrapbook"><div className="song-video"><iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(birthday.youtubeVideoId)}?rel=0&playsinline=1`} title="A song for you on YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/><a className="song-fallback" href={`https://www.youtube.com/watch?v=${encodeURIComponent(birthday.youtubeVideoId)}`} target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div><img className="song-decoration song-stars" src={asset("images/Embossed burgundy velvet star cluster.png")} alt=""/><img className="song-decoration song-lilies" src={asset("images/red-lilies.png")} alt=""/><div className="song-stamp song-stamp-one"><img src={asset("images/IMG_20261213_160839_432.jpg")} alt="A special memory together"/></div><div className="song-stamp song-stamp-two"><img src={asset("images/IMG_20261213_160929_089.jpg")} alt="Another special memory together"/></div></div><button className="video-next" onClick={finishGift}>{allOpened ? 'Next →' : 'Back to gifts →'}</button></>}
       {page === 'cake' && <BirthdayWish onBack={finishGift} allOpened={allOpened}/>}
       {page === 'final' && <RomanticEnding onReplay={()=>{setOpened(false);setOpenedGifts([]);setGiftsSeen(false);go('cover')}}/>}
@@ -409,4 +404,5 @@ function Surprise() {
 }
 
 export default function App() { return new URLSearchParams(window.location.search).has('qr') ? <QRView /> : <Surprise /> }
+
 
