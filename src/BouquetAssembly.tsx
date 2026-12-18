@@ -25,42 +25,35 @@ const petal = 'M-8 9 C-29 5 -47 -16 -42 -35 C-39 -51 -24 -61 -9 -55 C3 -63 30 -5
 const petalHighlight = 'M-35 -31 C-31 -46 -21 -53 -10 -49 C3 -55 22 -43 29 -32'
 const random = (seed: number) => { const n = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n) }
 
-function BouquetAssembly({ onContinue }: { onContinue: () => void }) {
+function BouquetAssembly() {
   const svg = useRef<SVGSVGElement>(null)
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [run, setRun] = useState(0)
-  const [ready, setReady] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [playing, setPlaying] = useState(true)
 
   useLayoutEffect(() => {
     if (!playing || !svg.current) return
     const pieces = [...svg.current.querySelectorAll<SVGElement>('[data-assembly]')]
+    const gentle = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (typeof SVGElement.prototype.animate !== 'function') {
-      const fallback = window.setTimeout(() => { setPlaying(false); setReady(true) }, 0)
+      const fallback = window.setTimeout(() => { setPlaying(false) }, 0)
       return () => window.clearTimeout(fallback)
     }
     const animations = pieces.map((piece, i) => {
       const angle = random(i + 1) * Math.PI * 2
-      const distance = 120 + random(i + 31) * 160
+      const distance = gentle ? 0 : 120 + random(i + 31) * 160
       const dx = Math.cos(angle) * distance
       const dy = Math.sin(angle) * distance
-      const rotation = (random(i + 81) - .5) * 148
-      const start = Number(piece.dataset.assembly)
+      const rotation = gentle ? 0 : (random(i + 81) - .5) * 148
+      const start = Math.max(0, Number(piece.dataset.assembly) - 450)
       const travel = 1900 + random(i + 52) * 850
       return piece.animate([
         { opacity: 0, transform: `translate(${dx}px, ${dy}px) rotate(${rotation}deg)`, offset: 0 },
-        { opacity: .8, transform: `translate(${dx * .52}px, ${dy * .52 - 15}px) rotate(${rotation * .5}deg)`, offset: .43 },
+        { opacity: .8, transform: `translate(${dx * .52}px, ${dy * .52 - (gentle ? 0 : 15)}px) rotate(${rotation * .5}deg)`, offset: .43 },
         { opacity: 1, transform: 'translate(0px, 0px) rotate(0deg)', offset: 1 },
       ], { delay: start, duration: travel, easing: 'cubic-bezier(.22,.65,.3,1)', fill: 'both' })
     })
-    const timer = window.setTimeout(() => { setPlaying(false); setReady(true) }, duration)
+    const timer = window.setTimeout(() => { setPlaying(false) }, duration)
     return () => { window.clearTimeout(timer); animations.forEach(animation => animation.cancel()) }
-  }, [playing, run])
-
-  function replay() {
-    setReady(false)
-    setPlaying(true)
-    setRun(previous => previous + 1)
-  }
+  }, [playing])
 
   return <div className="bouquet-assembly">
     <div className="bouquet-assembly-sky" aria-hidden="true">
@@ -70,7 +63,6 @@ function BouquetAssembly({ onContinue }: { onContinue: () => void }) {
         animationDelay: `${-random(i + 500) * 6}s`,
       }}/>)}
     </div>
-    <div className="bouquet-assembly-heading"><h1>Flowers for you, Mahal!</h1><span aria-hidden="true">♡</span></div>
     <svg ref={svg} className={`bouquet-assembly-art ${playing ? 'is-assembling' : ''}`} viewBox="0 0 420 465" role="img" aria-label="A bouquet of burgundy and pink roses, green leaves, and a golden ribbon">
       <defs>
         <radialGradient id="assembly-rose-0" cx=".38" cy=".22" r=".85"><stop stopColor="#f4a3ac"/><stop offset=".42" stopColor="#c94965"/><stop offset="1" stopColor="#64142f"/></radialGradient>
@@ -107,11 +99,8 @@ function BouquetAssembly({ onContinue }: { onContinue: () => void }) {
       <g data-assembly="12750"><path d="M216 370 Q245 396 254 421 L238 416 L229 430 Q221 398 207 378Z" fill="url(#assembly-ribbon)" stroke="#e6bc7e" strokeWidth=".7"/></g>
       <g data-assembly="13000"><path d="M201 361 Q212 357 221 363 L221 376 Q211 381 202 375Z" fill="url(#assembly-ribbon)" stroke="#ffe0aa" strokeWidth="1"/></g>
     </svg>
-    <div className="bouquet-assembly-actions">
-      <button type="button" onClick={onContinue} className="bouquet-letter-button">{ready ? 'Read my letter →' : 'Skip to letter →'}</button>
-      {ready && <button type="button" onClick={replay} className="bouquet-replay-button">{run === 0 && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'Play animation' : 'Replay animation'}</button>}
-    </div>
   </div>
 }
 
 export default BouquetAssembly
+
