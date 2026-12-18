@@ -3,10 +3,37 @@
   width: min(100%, 1180px);
   max-width: none;
   min-height: 0;
-  padding: clamp(36px, 5vw, 64px) 0 34px;
-  gap: clamp(12px, 3vw, 32px);
+  padding: 0 0 34px;
+  gap: clamp(24px, 4vw, 48px);
   justify-content: flex-start;
 }
+.flower-opening {
+  width: 100%;
+  min-height: calc(100vh - 25px);
+  min-height: calc(100dvh - max(25px, env(safe-area-inset-top)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.4dvh, 24px);
+  padding: 16px 0 18px;
+  box-sizing: border-box;
+}
+.flower-scroll-cue {
+  color: var(--romance-muted, #e8c6b9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font: 400 15px/1.2 'Caveat', Georgia, serif;
+  text-align: center;
+}
+.flower-scroll-arrow {
+  font: 400 25px/1 Georgia, serif;
+  color: #e6b992;
+  animation: flower-scroll-nudge 2.4s ease-in-out infinite;
+}
+@keyframes flower-scroll-nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
 .flower-combined-heading {
   position: relative;
   width: 100%;
@@ -43,7 +70,7 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  width: min(100%, 570px);
+  width: min(100%, 570px, 63dvh);
   aspect-ratio: 420 / 465;
   padding: 0;
 }
@@ -97,16 +124,16 @@
 .video-birthday .flower-combined-page .video-next { margin-top: 22px; }
 
 @media (min-width: 900px) {
-  .flower-combined-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(22px, 4vw, 60px); align-items: center; }
+  .flower-combined-layout .flower-dedication { max-width: 720px; }
   .video-birthday .flower-combined-page .flower-card-paper { font-size: clamp(18px, 1.6vw, 22px); }
 }
 @media (max-width: 600px) {
-  .video-birthday .video-page.video-flowers.flower-combined-page { padding-top: 28px; gap: 8px; }
+  .video-birthday .video-page.video-flowers.flower-combined-page { padding-top: 0; gap: 24px; }
   .flower-combined-heading h1 { font-size: clamp(32px, 9vw, 44px); }
   .flower-combined-layout { gap: 4px; }
-  .bouquet-assembly { width: min(107%, 430px); }
+  .bouquet-assembly { width: min(107%, 430px, 63dvh); }
   .video-birthday .flower-combined-page .flower-card { padding: 7% 5% 12%; }
   .video-birthday .flower-combined-page .flower-card-paper { font-size: clamp(17px, 4.65vw, 20px); }
   .video-birthday .flower-combined-page .flower-vinyl-button { bottom: -2%; right: 0%; }
 }
-@media (prefers-reduced-motion: reduce) { .bouquet-assembly-sky i { animation: none; opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .bouquet-assembly-sky i { animation: none; opacity: .45; } .flower-scroll-arrow { animation: none; } }
