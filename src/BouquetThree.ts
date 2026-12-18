@@ -6,6 +6,7 @@ type Piece = {
   rotation: THREE.Quaternion
   start: THREE.Vector3
   fromRotation: THREE.Quaternion
+  arc: THREE.Vector3
   delay: number
   duration: number
 }
@@ -13,9 +14,9 @@ type Piece = {
 const rand = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v) }
 const point = (x: number, y: number, z = 0) => new THREE.Vector3((x - 210) / 100, (232.5 - y) / 100, z)
 const palettes = [
-  ['#76213c', '#ae3154', '#ea9aad'],
-  ['#b76a78', '#e9a4aa', '#ffe3d9'],
-  ['#60203a', '#942748', '#d86784'],
+  ['#631632', '#b22c50', '#df829c'],
+  ['#a7526c', '#dfa0ad', '#ffcfca'],
+  ['#45112c', '#8e2047', '#c95078'],
 ]
 const flowers = [
   [119, 130, .83, -12, 0], [207, 103, .96, 9, 1], [293, 132, .82, 22, 2],
@@ -64,28 +65,34 @@ function rosePetal(layer: typeof layers[number], tone: number, seed: number) {
   const irregularity = rand(seed) * .8 + .6
   return surface(14, 12, (u, v) => {
     // A broad folded petal, narrow at the base, rounded and curled at the tip.
-    const width = layer.width * (Math.sin(Math.PI * u * .73) * .91 + .045)
-    const scallop = Math.sin(v * 3 + seed) * .003 * Math.pow(u, 5)
-    const x = v * width
+    const width = layer.width * (.94 + rand(seed + 13) * .13) * (Math.sin(Math.PI * u * .73) * .91 + .045)
+    const scallop = Math.sin(v * 3 + seed) * .006 * Math.pow(u, 5)
+    const x = v * width + Math.sin(Math.PI * u) * (rand(seed + 27) - .5) * .035
     const y = layer.root + layer.length * u - layer.width * .48 * v * v * u + scallop
     const cup = layer.curl * v * v * Math.sin(Math.PI * u * .84)
     const edgeCurl = Math.pow(u, 5) * (layer.curl * .68 + .004 * Math.sin(v * 3 + seed))
     const z = layer.base + layer.rise * u + cup + edgeCurl - .035 * Math.sin(Math.PI * u) * irregularity
-    const color = shadow.clone().lerp(mid, Math.min(1, u * 1.7)).lerp(edge, Math.pow(u, 3) * .57 + Math.pow(Math.abs(v), 3) * .13)
-    color.multiplyScalar(.91 + rand(seed + 8) * .12)
+    const color = shadow.clone().lerp(mid, Math.min(1, u * 1.7)).lerp(edge, Math.pow(u, 3) * .62 + Math.pow(Math.abs(v), 4) * .18)
+    color.multiplyScalar(.91 + rand(seed + 8) * .12 + .025 * Math.sin(v * 14 + u * 6) * Math.sin(Math.PI * u))
     return [new THREE.Vector3(x, y, z), color]
   })
 }
 
 function leafMeshGeometry(seed: number) {
-  const dark = new THREE.Color('#173826'), green = new THREE.Color('#526f43'), vein = new THREE.Color('#b9b586')
-  return surface(14, 8, (u, v) => {
+  const dark = new THREE.Color('#173a2b'), green = new THREE.Color('#517249'), vein = new THREE.Color('#aab78c')
+  return surface(24, 16, (u, v) => {
     const width = .224 * Math.sin(Math.PI * u) * (1 - .23 * u)
     const serration = 1 + .035 * Math.sin(u * 22 * Math.PI)
     const x = v * width * serration
     const y = -.36 + u * .83
     const z = .055 * Math.sin(Math.PI * u) - .064 * v * v * Math.sin(Math.PI * u) + .018 * Math.sin(u * 3 + seed)
-    const color = dark.clone().lerp(green, .45 + .5 * u).lerp(vein, Math.exp(-70 * Math.abs(v)) * .48)
+    const rib = Math.exp(-45 * Math.abs(v))
+    let branches = 0
+    for (let j = 1; j <= 5; j++) {
+      const d = Math.abs(u - (j * .13 + Math.abs(v) * .17))
+      branches = Math.max(branches, Math.exp(-d * 95) * Math.sin(Math.PI * u) * Math.min(1, Math.abs(v) * 4))
+    }
+    const color = dark.clone().lerp(green, .38 + .47 * u + .10 * (1 - Math.abs(v))).lerp(vein, Math.max(rib * .33, branches * .18))
     return [new THREE.Vector3(x, y, z), color]
   })
 }
@@ -98,11 +105,43 @@ function ribbonGeometry(points: THREE.Vector3[], width: number, tail = false) {
     const normal = new THREE.Vector3(-tangent.y, tangent.x, 0).normalize()
     const w = width * (tail ? .72 + .28 * u : .35 + .65 * Math.sin(Math.PI * u))
     center.addScaledVector(normal, v * w)
-    center.z += (1 - v * v) * w * .31
+    center.z += (1 - v * v) * w * .19 + Math.sin(u * Math.PI * 2) * v * .018
     if (tail) center.y += Math.pow(u, 10) * (1 - Math.abs(v)) * .075
-    const color = amber.clone().lerp(gold, .35 + .45 * Math.sin(Math.PI * u)).lerp(highlight, (1 - Math.abs(v)) * .16)
+    const color = amber.clone().lerp(gold, .35 + .45 * Math.sin(Math.PI * u)).lerp(highlight, .13 * (1 - Math.abs(v)) + .10 * Math.pow(Math.abs(v), 12))
     return [center, color]
   })
+}
+
+
+function accentBlossom() {
+  const positions: number[] = [], normals: number[] = [], colors: number[] = [], indices: number[] = []
+  function add(x: number, y: number, r: number, color: string, z: number) {
+    const geometry = new THREE.SphereGeometry(r, 8, 6)
+    geometry.scale(1, 1, .65)
+    geometry.translate(x, y, z)
+    const c = new THREE.Color(color)
+    const pos = geometry.getAttribute('position'), normal = geometry.getAttribute('normal')
+    const offset = positions.length / 3
+    for (let i = 0; i < pos.count; i++) {
+      positions.push(pos.getX(i), pos.getY(i), pos.getZ(i))
+      normals.push(normal.getX(i), normal.getY(i), normal.getZ(i))
+      colors.push(c.r, c.g, c.b)
+    }
+    const index = geometry.getIndex()
+    if (index) for (let i = 0; i < index.count; i++) indices.push(offset + index.getX(i))
+    geometry.dispose()
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 2 / 5
+    add(Math.cos(a) * .027, Math.sin(a) * .027, .027, '#f3d9c8', 0)
+  }
+  add(0, 0, .020, '#c5a064', .025)
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geometry.setIndex(indices)
+  return geometry
 }
 
 export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () => void {
@@ -112,16 +151,16 @@ export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.15
+  renderer.toneMappingExposure = 1.06
   const scene = new THREE.Scene()
   const camera = new THREE.OrthographicCamera(-2.1, 2.1, 2.325, -2.325, .1, 25)
   camera.position.set(0, 0, 9)
   camera.lookAt(0, 0, 0)
-  scene.add(new THREE.HemisphereLight('#fff2e8', '#5e2336', 2.2))
-  const key = new THREE.DirectionalLight('#ffe8d2', 2.5)
+  scene.add(new THREE.HemisphereLight('#fff2e8', '#5e2336', 1.85))
+  const key = new THREE.DirectionalLight('#ffe8d2', 2.2)
   key.position.set(-3, 5, 6)
   scene.add(key)
-  const fill = new THREE.DirectionalLight('#ffd8ce', .85)
+  const fill = new THREE.DirectionalLight('#ffd8ce', .72)
   fill.position.set(1, -3, 6)
   scene.add(fill)
   const rim = new THREE.DirectionalLight('#ffb4be', 1.05)
@@ -143,11 +182,13 @@ export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () 
     const d = reduced ? 0 : 1.25 + rand(i + 31) * 1.25
     const start = pos.clone().add(new THREE.Vector3(Math.cos(angle) * d, Math.sin(angle) * d, reduced ? 0 : (rand(i + 32) - .5) * 1.5))
     const fromRotation = quat.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, reduced ? 0 : (rand(i + 55) - .5) * 1.6, reduced ? 0 : (rand(i + 61) - .5) * 2.2)))
+    const lift = reduced ? 0 : (.24 + rand(i + 137) * .28) * (i % 2 ? 1 : -1)
+    const arc = new THREE.Vector3(-Math.sin(angle) * lift, Math.cos(angle) * lift, reduced ? 0 : .12 + rand(i + 157) * .2)
     mesh.position.copy(start)
     mesh.quaternion.copy(fromRotation)
     mesh.visible = false
     group.add(mesh)
-    pieces.push({ mesh, target: pos, rotation: quat, start, fromRotation, delay, duration: 1750 + rand(i + 90) * 700 })
+    pieces.push({ mesh, target: pos, rotation: quat, start, fromRotation, arc, delay, duration: 1750 + rand(i + 90) * 700 })
   }
   function stem(start: THREE.Vector3, middle: THREE.Vector3, end: THREE.Vector3, delay: number, radius = .023) {
     const curve = new THREE.CatmullRomCurve3([start, middle, end])
@@ -174,6 +215,19 @@ export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () 
       }
     })
   })
+
+  // Airy ivory filler flowers: small branching sprays behind the roses.
+  const sprays = [
+    { root: [113, 147], tips: [[72,105],[86,88],[106,100]] },
+    { root: [300, 152], tips: [[309,93],[329,87],[345,107]] },
+    { root: [120, 312], tips: [[59,285],[76,298],[88,278]] },
+    { root: [296, 307], tips: [[337,282],[352,301],[367,281]] },
+  ] as const
+  sprays.forEach(({ root, tips }, i) => tips.forEach(([x,y], j) => {
+    const z = -.065 + .025 * j
+    stem(point(root[0], root[1], z-.06), point((root[0]+x)/2, (root[1]+y)/2+5, z-.025), point(x,y,z), 1800+i*260+j*130, .0075)
+    addPiece(accentBlossom(), '#ffffff', point(x,y,z+.025), new THREE.Quaternion().setFromEuler(new THREE.Euler(.2,0,j*.8)), 4300+i*440+j*190, .86, 0, .77+rand(i*3+j+141)*.28)
+  }))
   const bowParts = [
     [point(210,369,.16), point(177,343,.23), point(151,346,.29), point(165,371,.26), point(210,369,.18)],
     [point(210,369,.18), point(243,342,.24), point(269,346,.29), point(254,371,.26), point(210,369,.16)],
@@ -213,16 +267,17 @@ export function mountBouquet3D(host: HTMLDivElement, onFailure: () => void): () 
       piece.mesh.visible = true
       const eased = 1-Math.pow(1-progress,3)
       piece.mesh.position.lerpVectors(piece.start,piece.target,eased)
+        .addScaledVector(piece.arc, Math.sin(Math.PI * progress) * (1 - progress * .4))
       piece.mesh.quaternion.copy(piece.fromRotation).slerp(piece.rotation,eased)
       const mat = piece.mesh.material as THREE.MeshStandardMaterial
-      mat.opacity = Math.min(1, progress*2.5)
+      mat.opacity = THREE.MathUtils.smoothstep(progress, 0, .46)
       if (progress >= 1 && mat.transparent) {
         mat.transparent = false
         mat.depthWrite = true
         mat.needsUpdate = true
       }
     }
-    if (!reduced) group.rotation.y = Math.sin(Math.min(1, elapsed/16000)*Math.PI*2)*.09
+    if (!reduced) group.rotation.y = Math.sin(Math.min(1, elapsed/16000)*Math.PI*2)*.115
     render()
     if (elapsed < 16000) frame = requestAnimationFrame(tick)
   }
